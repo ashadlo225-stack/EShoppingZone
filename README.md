@@ -2,7 +2,7 @@
 
 An e-commerce platform built as **13 Spring Boot microservices**: a Thymeleaf storefront, an API gateway with JWT checks, and services for profiles, catalogue, cart, orders, wallet, coupons, reviews, wishlists, support tickets and notifications. Customers, merchants, delivery agents and admins each get their own workflow.
 
-![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-brightgreen) ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2023.0-blue) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-events-ff6600) ![MySQL](https://img.shields.io/badge/MySQL-8-blue) ![CI](https://github.com/ashadlo225-stack/EShoppingZone/actions/workflows/ci.yml/badge.svg)
+![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-brightgreen) ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2023.0-blue) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-events-ff6600) ![MySQL](https://img.shields.io/badge/MySQL-8-blue) [![CI](https://github.com/ashadlo225-stack/EShoppingZone/actions/workflows/ci.yml/badge.svg)](https://github.com/ashadlo225-stack/EShoppingZone/actions/workflows/ci.yml)
 
 > **Status:** working end to end as a portfolio project. Payments are simulated (wallet only), so it is not production-ready. See [Known limitations](#known-limitations) and the [Roadmap](#roadmap).
 

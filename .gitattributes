@@ -1,0 +1,17 @@
+# Keep line endings consistent so shell scripts and configs work on Linux CI, Docker and Windows.
+* text=auto eol=lf
+
+# Windows batch files must stay CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Never touch binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.jar binary
+*.woff binary
+*.woff2 binary
