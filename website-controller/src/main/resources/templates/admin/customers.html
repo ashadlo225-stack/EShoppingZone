@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Accounts - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('customers')}"></div>
+
+        <!-- Section Header & Filter / Search Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+            <div>
+                <h2 style="font-weight: 800; font-size: 1.35rem; color: var(--gray-900); margin: 0;">Customer Account Administration</h2>
+                <p style="color: var(--gray-500); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Manage registered customer accounts, review orders history, or block fraudulent users.</p>
+            </div>
+            
+            <form th:action="@{/admin/customers}" method="get" style="display: flex; gap: 0.5rem;">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Search customer name, email, phone..." 
+                       style="padding: 0.55rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.85rem; width: 280px;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.55rem 1rem; font-size: 0.85rem; font-weight: 700;">Search</button>
+                <a th:if="${keyword != null and !keyword.isEmpty()}" th:href="@{/admin/customers}" class="btn btn-secondary" style="padding: 0.55rem 0.85rem; font-size: 0.85rem;">Clear</a>
+            </form>
+        </div>
+
+        <!-- Customers Table Card -->
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;">
+            <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+                    <tr>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">ID</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Customer Profile</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Mobile</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Account Status</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${customers == null or customers.isEmpty()}">
+                        <td colspan="5" style="padding: 2.5rem; text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+                            No customers found matching your criteria.
+                        </td>
+                    </tr>
+                    <tr th:each="c : ${customers}" style="border-bottom: 1px solid var(--gray-100);">
+                        <td style="padding: 1rem 1.25rem; font-weight: 700; color: var(--gray-900);" th:text="'#' + ${c.profileId}">#1</td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;">
+                                    <span th:text="${c.fullName != null and !c.fullName.isBlank() ? #strings.toUpperCase(#strings.substring(c.fullName, 0, 1)) : 'C'}">C</span>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 800; color: var(--gray-900);" th:text="${c.fullName}">Customer Name</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-500);" th:text="${c.email}">customer@example.com</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray-700);" th:text="${c.mobileNumber}">9876543210</td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <span class="badge" 
+                                  th:classappend="${c.accountStatus == 'ACTIVE' ? 'badge-success' : (c.accountStatus == 'BLOCKED' ? 'badge-danger' : 'badge-warning')}"
+                                  th:text="${c.accountStatus != null ? c.accountStatus : 'ACTIVE'}">ACTIVE</span>
+                        </td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                                <a th:href="@{'/admin/customers/' + ${c.profileId}}" class="btn btn-secondary btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">View</a>
+
+                                <form th:if="${c.accountStatus != 'ACTIVE'}" th:action="@{'/admin/customers/' + ${c.profileId} + '/activate'}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm" style="background: #10b981; color: white; padding: 0.35rem 0.65rem; font-size: 0.8rem; border: none; border-radius: var(--radius-xs);">Activate</button>
+                                </form>
+
+                                <form th:if="${c.accountStatus == 'ACTIVE'}" th:action="@{'/admin/customers/' + ${c.profileId} + '/deactivate'}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm" style="background: #f59e0b; color: white; padding: 0.35rem 0.65rem; font-size: 0.8rem; border: none; border-radius: var(--radius-xs);">Deactivate</button>
+                                </form>
+
+                                <form th:if="${c.accountStatus != 'BLOCKED'}" th:action="@{'/admin/customers/' + ${c.profileId} + '/block'}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm" style="background: #ef4444; color: white; padding: 0.35rem 0.65rem; font-size: 0.8rem; border: none; border-radius: var(--radius-xs);" onclick="return confirm('Block this customer account?');">Block</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

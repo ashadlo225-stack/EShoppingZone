@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support &amp; Help Desk - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .support-container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        .support-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 850px) {
+            .support-grid { grid-template-columns: 1fr; }
+        }
+        .ticket-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+            padding: 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .ticket-item {
+            background: #f8fafc;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="support-container">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Header -->
+        <div style="margin-bottom: 2rem;">
+            <span style="font-size: 0.82rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;">24/7 Resolution Desk</span>
+            <h1 style="font-size: 1.85rem; font-weight: 900; color: var(--gray-900); margin: 0.25rem 0;">💬 Customer Support &amp; Dispute Assistance</h1>
+            <p style="color: var(--gray-600); font-size: 0.95rem; margin: 0;">Have a question regarding your order, refund, or delivery? Submit a support ticket and our customer care team will assist you.</p>
+        </div>
+
+        <div class="support-grid">
+            <!-- Left: New Ticket Submission Form -->
+            <div class="ticket-card">
+                <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 1.25rem 0;">📝 Submit a New Support Request</h3>
+
+                <form th:action="@{/support/submit}" method="post">
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label class="form-label" style="font-weight: 700;">Issue Category</label>
+                        <select name="category" required class="form-control" style="font-size: 0.9rem; padding: 0.65rem 0.85rem;">
+                            <option value="ORDER_ISSUE">📦 Order Fulfillment &amp; Tracking</option>
+                            <option value="REFUND">↩️ Return &amp; Refund Request</option>
+                            <option value="PAYMENT">💳 Payment &amp; Wallet Balance</option>
+                            <option value="PRODUCT">🏷️ Product Quality / Defect</option>
+                            <option value="GENERAL">💬 General Enquiry / Feedback</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label class="form-label" style="font-weight: 700;">Related Order ID (Optional)</label>
+                        <input type="number" name="orderId" th:value="${presetOrderId}" class="form-control" placeholder="e.g. 1001" style="font-size: 0.9rem; padding: 0.65rem 0.85rem;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label class="form-label" style="font-weight: 700;">Subject / Summary</label>
+                        <input type="text" name="subject" required class="form-control" placeholder="Brief summary of your query" style="font-size: 0.9rem; padding: 0.65rem 0.85rem;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label" style="font-weight: 700;">Detailed Message</label>
+                        <textarea name="message" required rows="4" class="form-control" placeholder="Please describe the issue in detail so we can assist you faster..." style="font-size: 0.9rem; padding: 0.75rem;"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="padding: 0.85rem; font-weight: 800; font-size: 1rem; border-radius: 8px;">
+                        ✉️ Submit Support Request
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Ticket History -->
+            <div>
+                <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 1.25rem 0;">📋 Your Support History</h3>
+
+                <div th:if="${userTickets == null or userTickets.isEmpty()}" 
+                     style="background: #ffffff; border-radius: var(--radius-lg); border: 1px solid var(--gray-200); padding: 3rem 1.5rem; text-align: center; color: var(--gray-500);">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📬</div>
+                    <div style="font-weight: 700; color: var(--gray-800);">No Support Tickets Yet</div>
+                    <p style="font-size: 0.85rem; margin: 0.25rem 0 0 0;">When you open support tickets, you can track responses here.</p>
+                </div>
+
+                <div th:each="t : ${userTickets}" class="ticket-item">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                        <div>
+                            <span style="font-weight: 800; color: var(--primary);" th:text="'#TCK-' + ${t.ticketId}">#TCK-1001</span>
+                            <span th:if="${t.orderId != null}" style="font-size: 0.78rem; color: var(--gray-600); margin-left: 0.4rem;" th:text="'(Order #' + ${t.orderId} + ')'">(Order #1001)</span>
+                        </div>
+                        <span th:if="${t.status == 'RESOLVED'}" style="background: #dcfce7; color: #15803d; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 12px;">RESOLVED</span>
+                        <span th:if="${t.status == 'IN_PROGRESS'}" style="background: #e0f2fe; color: #0369a1; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 12px;">IN PROGRESS</span>
+                        <span th:if="${t.status == 'OPEN'}" style="background: #fef3c7; color: #b45309; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 12px;">OPEN</span>
+                    </div>
+
+                    <div style="font-weight: 800; font-size: 0.95rem; color: var(--gray-900); margin-bottom: 0.35rem;" th:text="${t.subject}">Subject</div>
+                    <p style="font-size: 0.85rem; color: var(--gray-700); margin: 0 0 0.75rem 0; line-height: 1.4;" th:text="${t.message}">Message...</p>
+
+                    <!-- Admin Response Box -->
+                    <div th:if="${t.adminResponse != null and !t.adminResponse.isEmpty()}" 
+                         style="background: #ffffff; border-left: 3px solid var(--primary); padding: 0.65rem 0.85rem; border-radius: 0 8px 8px 0; margin-top: 0.5rem; font-size: 0.85rem;">
+                        <strong style="color: var(--primary);">👨‍💼 Support Desk Response:</strong>
+                        <div style="color: var(--gray-800); margin-top: 0.25rem;" th:text="${t.adminResponse}">Response text...</div>
+                    </div>
+
+                    <div style="font-size: 0.72rem; color: var(--gray-500); margin-top: 0.5rem;" th:text="${#temporals.format(t.createdAt, 'dd-MMM-yyyy HH:mm')}">Date</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

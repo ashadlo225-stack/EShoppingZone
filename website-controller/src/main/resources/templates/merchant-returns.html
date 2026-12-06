@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Returns & Refund Hub - EShoppingZone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .returns-page-container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .tabs-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid #E5E7EB;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.15rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #64748B !important;
+            text-decoration: none;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            background: transparent;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-btn:hover {
+            color: #FF6B00 !important;
+            background: #FFF7ED;
+        }
+        .tab-btn.active {
+            color: #FF6B00 !important;
+            background: #FFFFFF !important;
+            border-bottom: 3px solid #FF6B00 !important;
+            box-shadow: none !important;
+        }
+
+        .tab-counter {
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 0.15rem 0.55rem;
+            border-radius: 9999px;
+            background: #F1F5F9;
+            color: #475569;
+        }
+        .tab-btn.active .tab-counter {
+            background: #FF6B00 !important;
+            color: #FFFFFF !important;
+        }
+
+        .returns-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-custom th {
+            background: #F8F9FA;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.95rem 1.15rem;
+            border-bottom: 1px solid #E5E7EB;
+            text-align: left;
+        }
+        .table-custom td {
+            padding: 1.15rem;
+            border-bottom: 1px solid #F1F5F9;
+            font-size: 0.9rem;
+            color: #1E293B;
+            vertical-align: middle;
+        }
+        .table-custom tr:hover td {
+            background: #FFFBF7;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+        }
+        .modal-card {
+            background: #FFFFFF;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="returns-page-container">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span class="badge" style="background: #FFF7ED; color: #EA580C; border: 1px solid #FFEDD5; margin-bottom: 0.4rem; font-weight: 800; padding: 0.35rem 0.75rem; border-radius: 9999px;">↩️ Merchant Returns &amp; Refunds Desk</span>
+                <h1 style="font-weight: 900; font-size: 1.95rem; color: #0F172A; margin: 0; letter-spacing: -0.02em;">Return Requests &amp; Restock Approvals</h1>
+                <p style="color: #64748B; font-size: 0.95rem; margin-top: 0.35rem; margin-bottom: 0;">
+                    Review customer return claims, approve or reject returns, restore stock levels, and refund payments to customer wallets.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <a th:href="@{/merchant/dashboard}" class="btn btn-secondary" style="font-weight: 700; border-radius: 8px;">
+                    📊 Dashboard
+                </a>
+                <a th:href="@{/merchant/orders}" class="btn btn-secondary" style="font-weight: 700; border-radius: 8px;">
+                    📋 Orders Desk
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="tabs-header">
+            <a th:href="@{/merchant/returns(tab='ALL')}" class="tab-btn" th:classappend="${activeTab == 'ALL' ? 'active' : ''}">
+                <span>📦 All Claims</span>
+                <span class="tab-counter" th:text="${countAll}">0</span>
+            </a>
+            <a th:href="@{/merchant/returns(tab='REQUESTED')}" class="tab-btn" th:classappend="${activeTab == 'REQUESTED' or activeTab == 'PENDING' ? 'active' : ''}">
+                <span>⏳ Pending Review</span>
+                <span class="tab-counter" th:text="${countRequested}">0</span>
+            </a>
+            <a th:href="@{/merchant/returns(tab='LOGISTICS')}" class="tab-btn" th:classappend="${activeTab == 'LOGISTICS' or activeTab == 'PICKUP' ? 'active' : ''}">
+                <span>🚚 In Reverse Logistics</span>
+                <span class="tab-counter" th:text="${countLogistics}">0</span>
+            </a>
+            <a th:href="@{/merchant/returns(tab='INSPECTION')}" class="tab-btn" th:classappend="${activeTab == 'INSPECTION' or activeTab == 'HUB' ? 'active' : ''}">
+                <span>🔍 QA Inspection</span>
+                <span class="tab-counter" th:text="${countInspection}">0</span>
+            </a>
+            <a th:href="@{/merchant/returns(tab='COMPLETED')}" class="tab-btn" th:classappend="${activeTab == 'COMPLETED' or activeTab == 'APPROVED' or activeTab == 'REFUNDED' ? 'active' : ''}">
+                <span>✅ Completed &amp; Refunded</span>
+                <span class="tab-counter" th:text="${countCompleted}">0</span>
+            </a>
+            <a th:href="@{/merchant/returns(tab='REJECTED')}" class="tab-btn" th:classappend="${activeTab == 'REJECTED' ? 'active' : ''}">
+                <span>❌ Rejected</span>
+                <span class="tab-counter" th:text="${countRejected}">0</span>
+            </a>
+        </div>
+
+        <!-- Returns Table Card -->
+        <div class="returns-card">
+            <div th:if="${returns == null or returns.isEmpty()}" style="text-align: center; padding: 4rem 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">↩️</div>
+                <h3 style="font-weight: 800; color: #0F172A; margin: 0 0 0.5rem 0;">No Return Claims Found</h3>
+                <p style="color: #64748B; font-size: 0.95rem; margin: 0;">No customer return claims currently match this filter.</p>
+            </div>
+
+            <div th:if="${returns != null and !returns.isEmpty()}" style="overflow-x: auto;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Claim &amp; Order ID</th>
+                            <th>Customer &amp; Date</th>
+                            <th>Return Reason &amp; Comments</th>
+                            <th>Refund Amount</th>
+                            <th>Claim Status</th>
+                            <th>Merchant Notes</th>
+                            <th style="text-align: right;">Merchant Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ret : ${returns}">
+                            <!-- Claim ID & Order ID -->
+                            <td>
+                                <div style="font-weight: 900; font-size: 1rem; color: #0F172A;">Claim #<span th:text="${ret.refundId}">1</span></div>
+                                <a th:href="@{/merchant/orders/{id}(id=${ret.orderId})}" target="_blank" style="font-size: 0.85rem; font-weight: 700; color: #EA580C; text-decoration: none;">
+                                    Order #<span th:text="${ret.orderId}">1001</span> &rarr;
+                                </a>
+                            </td>
+
+                            <!-- Customer & Date -->
+                            <td>
+                                <div style="font-weight: 700; color: #0F172A;">Customer #<span th:text="${ret.customerId}">1</span></div>
+                                <div style="font-size: 0.8rem; color: #64748B; margin-top: 0.2rem;" th:text="${#temporals.format(ret.requestedAt, 'dd-MMM-yyyy, HH:mm')}">Date</div>
+                            </td>
+
+                            <!-- Reason -->
+                            <td>
+                                <div style="font-weight: 800; color: #DC2626;" th:text="${ret.reason}">Reason</div>
+                                <div th:if="${ret.comments != null and !ret.comments.isBlank()}" style="font-size: 0.82rem; color: #475569; margin-top: 0.25rem;" th:text="${ret.comments}">Comments</div>
+                            </td>
+
+                            <!-- Amount -->
+                            <td>
+                                <div style="font-weight: 900; font-size: 1.1rem; color: #16A34A;">
+                                    ₹<span th:text="${#numbers.formatDecimal(ret.amount, 1, 2)}">0.00</span>
+                                </div>
+                                <span style="font-size: 0.75rem; color: #64748B;">Wallet Refund</span>
+                            </td>
+
+                            <!-- Status Badge -->
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${ret.status == 'COMPLETED' or ret.status == 'REFUNDED' or ret.status == 'RETURN_ACCEPTED' ? 'badge-success' : (ret.status == 'REJECTED' or ret.status == 'RETURN_REJECTED' ? 'badge-danger' : 'badge-warning')}"
+                                      th:text="${ret.status == 'REQUESTED' ? 'PENDING REVIEW' : (ret.status == 'APPROVED' ? 'PICKUP PENDING' : (ret.status == 'RECEIVED_AT_HUB' ? 'RECEIVED AT HUB' : (ret.status == 'UNDER_INSPECTION' ? 'UNDER INSPECTION' : (ret.status == 'COMPLETED' ? 'REFUND CREDITED' : ret.status))))}">PENDING</span>
+                            </td>
+
+                            <!-- Merchant Notes -->
+                            <td style="font-size: 0.85rem; color: #64748B;" th:text="${ret.adminNotes != null and !ret.adminNotes.isBlank() ? ret.adminNotes : '—'}">
+                                Notes
+                            </td>
+
+                            <!-- Actions for each stage -->
+                            <td style="text-align: right;">
+                                
+                                <!-- Stage 1: Initial Return Request -->
+                                <div th:if="${ret.status == 'REQUESTED' or ret.status == 'PENDING'}" style="display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap;">
+                                    <!-- Approve for Pickup -->
+                                    <form th:action="@{'/merchant/returns/' + ${ret.refundId} + '/action'}" method="post">
+                                        <input type="hidden" name="action" value="APPROVE">
+                                        <input type="hidden" name="remarks" value="Return approved for doorstep pickup">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; background: #FF6B00; border-color: #FF6B00; border-radius: 8px; padding: 0.45rem 0.9rem;">
+                                            ✓ Approve Pickup
+                                        </button>
+                                    </form>
+
+                                    <!-- Reject Return Button -->
+                                    <button type="button"
+                                            class="btn btn-outline btn-sm btn-reject-return-trigger"
+                                            th:data-refund-id="${ret.refundId}"
+                                            style="color: #DC2626; border-color: #FCA5A5; font-weight: 700; border-radius: 8px; padding: 0.45rem 0.9rem;">
+                                        ✕ Reject
+                                    </button>
+                                </div>
+
+                                <!-- Stage 2-4: In Logistics (Pickup Scheduled / Picked Up / In Transit) -->
+                                <div th:if="${ret.status == 'APPROVED' or ret.status == 'PICKUP_PENDING' or ret.status == 'PICKED_UP' or ret.status == 'IN_TRANSIT' or ret.status == 'RETURN_PICKED_UP' or ret.status == 'RETURN_IN_TRANSIT'}" style="display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; align-items: center;">
+                                    <form th:action="@{'/merchant/returns/' + ${ret.refundId} + '/action'}" method="post">
+                                        <input type="hidden" name="action" value="RECEIVE_HUB">
+                                        <input type="hidden" name="remarks" value="Package received & scanned at merchant warehouse hub">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; background: #0284C7; border-color: #0284C7; border-radius: 8px; padding: 0.45rem 0.9rem;">
+                                            🏢 Mark Received at Hub
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Stage 5: Received at Hub -->
+                                <div th:if="${ret.status == 'RECEIVED_AT_HUB' or ret.status == 'RETURN_RECEIVED'}" style="display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; align-items: center;">
+                                    <form th:action="@{'/merchant/returns/' + ${ret.refundId} + '/action'}" method="post">
+                                        <input type="hidden" name="action" value="START_INSPECTION">
+                                        <input type="hidden" name="remarks" value="Product package unboxed for QA inspection">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; background: #7C3AED; border-color: #7C3AED; border-radius: 8px; padding: 0.45rem 0.9rem;">
+                                            🔍 Start Inspection
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Stage 6: Under Inspection -->
+                                <div th:if="${ret.status == 'UNDER_INSPECTION'}" style="display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; align-items: center;">
+                                    <!-- QA Passed: Accept & Refund -->
+                                    <form th:action="@{'/merchant/returns/' + ${ret.refundId} + '/action'}" method="post" onsubmit="return confirm('QA Inspection Passed! Restock item and credit refund to customer wallet?');">
+                                        <input type="hidden" name="action" value="ACCEPT_AND_REFUND">
+                                        <input type="hidden" name="remarks" value="QA Passed. Return accepted, stock restored & refund deposited.">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; background: #16A34A; border-color: #16A34A; border-radius: 8px; padding: 0.45rem 0.9rem;">
+                                            ✓ QA Passed: Accept &amp; Refund
+                                        </button>
+                                    </form>
+
+                                    <!-- QA Failed: Reject -->
+                                    <button type="button"
+                                            class="btn btn-outline btn-sm btn-reject-return-trigger"
+                                            th:data-refund-id="${ret.refundId}"
+                                            style="color: #DC2626; border-color: #FCA5A5; font-weight: 700; border-radius: 8px; padding: 0.45rem 0.9rem;">
+                                        ✕ QA Failed: Reject
+                                    </button>
+                                </div>
+
+                                <!-- Stage 7-9: Completed / Rejected Final States -->
+                                <div th:if="${ret.status == 'COMPLETED' or ret.status == 'REFUNDED' or ret.status == 'RETURN_ACCEPTED' or ret.status == 'REJECTED' or ret.status == 'RETURN_REJECTED'}">
+                                    <span th:if="${ret.status == 'COMPLETED' or ret.status == 'REFUNDED' or ret.status == 'RETURN_ACCEPTED'}" style="font-size: 0.85rem; font-weight: 800; color: #16A34A;">
+                                        ✅ Refund Credited
+                                    </span>
+                                    <span th:if="${ret.status == 'REJECTED' or ret.status == 'RETURN_REJECTED'}" style="font-size: 0.85rem; font-weight: 800; color: #DC2626;">
+                                        ❌ Return Rejected
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${pagedReturns != null and pagedReturns.totalPages > 1}" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem; background: #F8FAFC; border-top: 1px solid #E2E8F0;">
+                <div style="font-size: 0.85rem; color: #64748B;">
+                    Page <strong th:text="${pagedReturns.page}">1</strong> of <strong th:text="${pagedReturns.totalPages}">1</strong>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a th:if="${pagedReturns.hasPrevious}" th:href="@{/merchant/returns(tab=${activeTab}, page=${pagedReturns.page - 1})}" class="btn btn-outline btn-sm">Previous</a>
+                    <a th:if="${pagedReturns.hasNext}" th:href="@{/merchant/returns(tab=${activeTab}, page=${pagedReturns.page + 1})}" class="btn btn-outline btn-sm">Next</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Reject Return Modal -->
+    <div id="rejectReturnModal" class="modal-overlay">
+        <div class="modal-card">
+            <div style="background: #EF4444; color: #FFFFFF; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 1.1rem; font-weight: 800; margin: 0;">Reject Return Claim #<span id="rejectRefundIdSpan">1</span></h3>
+                <button type="button" id="btnCloseRejectReturnModal" style="background: transparent; border: none; color: #FFFFFF; font-size: 1.25rem; cursor: pointer;">✕</button>
+            </div>
+            <form id="rejectReturnForm" method="post" style="padding: 1.5rem;">
+                <input type="hidden" name="action" value="REJECTED">
+                <p style="font-size: 0.88rem; color: #475569; margin: 0 0 1rem 0;">
+                    Please provide an explanation for rejecting this return claim. The customer will see these remarks in their order details.
+                </p>
+                <div style="margin-bottom: 1.25rem;">
+                    <label class="form-label" style="font-weight: 700; font-size: 0.85rem; display: block; margin-bottom: 0.35rem;">Rejection Remarks / Reason:</label>
+                    <textarea name="adminNotes" rows="3" required class="form-control" placeholder="e.g. Return window expired, physical abuse or misuse detected, missing original accessories..."></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" id="btnCancelRejectReturnModal" class="btn btn-secondary btn-sm">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" style="background: #DC2626; border-color: #DC2626; font-weight: 800;">
+                        Confirm Rejection &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const rejectModal = document.getElementById('rejectReturnModal');
+            const rejectRefundIdSpan = document.getElementById('rejectRefundIdSpan');
+            const rejectReturnForm = document.getElementById('rejectReturnForm');
+            const btnCloseRejectReturnModal = document.getElementById('btnCloseRejectReturnModal');
+            const btnCancelRejectReturnModal = document.getElementById('btnCancelRejectReturnModal');
+
+            document.querySelectorAll('.btn-reject-return-trigger').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const refundId = this.getAttribute('data-refund-id');
+                    rejectRefundIdSpan.textContent = refundId;
+                    rejectReturnForm.action = '/merchant/returns/' + refundId + '/action';
+                    rejectModal.style.display = 'flex';
+                });
+            });
+
+            function closeModal() {
+                rejectModal.style.display = 'none';
+            }
+
+            if (btnCloseRejectReturnModal) btnCloseRejectReturnModal.addEventListener('click', closeModal);
+            if (btnCancelRejectReturnModal) btnCancelRejectReturnModal.addEventListener('click', closeModal);
+        });
+    </script>
+</body>
+</html>

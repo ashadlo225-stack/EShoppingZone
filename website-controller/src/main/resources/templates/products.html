@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Products - EShoppingZone Marketplace</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding-top: 1.75rem; padding-bottom: 3.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- 1. Breadcrumb Navigation -->
+        <nav class="catalog-breadcrumb" aria-label="Breadcrumb">
+            <a th:href="@{/}">Home</a>
+            <span class="separator">/</span>
+            <span class="current">Products</span>
+            <th:block th:if="${selectedCategory != null and !#strings.isEmpty(selectedCategory)}">
+                <span class="separator">/</span>
+                <span class="current" th:text="${selectedCategory}">Category</span>
+            </th:block>
+        </nav>
+
+        <!-- 2. Clean Search & Filter Bar -->
+        <div class="catalog-filter-bar">
+            <form th:action="@{/products}" method="get" style="display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: center;">
+                <div style="flex: 2; min-width: 240px;">
+                    <input type="text" name="search" th:value="${searchQuery}" class="form-control" placeholder="Search by product name, brand, keyword..." style="height: 44px; border-radius: 8px;" />
+                </div>
+                
+                <div style="flex: 1; min-width: 170px;">
+                    <select name="category" class="form-control" style="height: 44px; border-radius: 8px;">
+                        <option value="">All Categories</option>
+                        <option th:each="cat : ${categories}" 
+                                th:value="${cat}" 
+                                th:text="${cat}" 
+                                th:selected="${cat == selectedCategory}">Category</option>
+                    </select>
+                </div>
+
+                <div style="flex: 1; min-width: 170px;">
+                    <select name="sortBy" class="form-control" style="height: 44px; border-radius: 8px;">
+                        <option value="">Sort By</option>
+                        <option value="price_asc" th:selected="${sortBy == 'price_asc'}">Price: Low to High</option>
+                        <option value="price_desc" th:selected="${sortBy == 'price_desc'}">Price: High to Low</option>
+                        <option value="rating" th:selected="${sortBy == 'rating'}">Highest Rated</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary" style="height: 44px; padding: 0 1.35rem; font-weight: 800; border-radius: 8px;">
+                        Filter
+                    </button>
+                    <a th:href="@{/products}" class="btn btn-secondary" style="height: 44px; padding: 0 1rem; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center;">
+                        Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- 3. Header & Result Count -->
+        <div class="catalog-header-wrap">
+            <div>
+                <h1 class="catalog-page-title">
+                    <span th:if="${selectedCategory != null and !#strings.isEmpty(selectedCategory)}" th:text="${selectedCategory}">Category Products</span>
+                    <span th:unless="${selectedCategory != null and !#strings.isEmpty(selectedCategory)}">All Products</span>
+                </h1>
+                <p class="catalog-item-count">
+                    Showing <strong th:text="${products != null ? products.size() : 0}">0</strong> premium products available in marketplace
+                </p>
+            </div>
+        </div>
+
+        <!-- 4. Empty State -->
+        <div th:if="${products == null or products.isEmpty()}" class="catalog-empty-card">
+            <div class="catalog-empty-icon">🔍</div>
+            <h2 class="catalog-empty-title">No Matching Products Found</h2>
+            <p class="catalog-empty-desc">We couldn't find any products matching your search criteria. Try modifying your search keywords or resetting category filters.</p>
+            <a th:href="@{/products}" class="btn btn-primary" style="padding: 0.75rem 2rem; font-weight: 800; border-radius: 8px;">
+                Clear All Filters
+            </a>
+        </div>
+
+        <!-- 5. 4-Column Strict Pixel-Perfect Product Grid -->
+        <div class="product-grid" th:unless="${products == null or products.isEmpty()}">
+            <th:block th:each="product : ${products}">
+                <div th:replace="~{fragments/product-card :: productCard(${product}, 'products')}"></div>
+            </th:block>
+        </div>
+
+        <!-- 6. Pagination Controls -->
+        <div th:replace="~{fragments/pagination :: pagination(${pagedProducts}, '/products')}"></div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        function syncCardQty(productId) {
+            const inp = document.getElementById('card-qty-' + productId);
+            if (!inp) return;
+            let maxStock = parseInt(inp.getAttribute('data-max') || inp.getAttribute('max')) || 99;
+            let n = parseInt(inp.value) || 1;
+            if (n < 1) n = 1;
+            if (n > maxStock) n = maxStock;
+            inp.value = n;
+            const addHidden = document.getElementById('card-add-qty-' + productId);
+            if (addHidden) addHidden.value = n;
+            const buyHidden = document.getElementById('card-buy-qty-' + productId);
+            if (buyHidden) buyHidden.value = n;
+        }
+
+        function setCardQty(productId, val) {
+            const inp = document.getElementById('card-qty-' + productId);
+            let maxStock = inp ? (parseInt(inp.getAttribute('data-max') || inp.getAttribute('max')) || 99) : 99;
+            let n = parseInt(val) || 1;
+            if (n < 1) n = 1;
+            if (n > maxStock) n = maxStock;
+            if (inp) inp.value = n;
+            const addHidden = document.getElementById('card-add-qty-' + productId);
+            if (addHidden) addHidden.value = n;
+            const buyHidden = document.getElementById('card-buy-qty-' + productId);
+            if (buyHidden) buyHidden.value = n;
+        }
+
+        function updateCardQty(productId, delta) {
+            const inp = document.getElementById('card-qty-' + productId);
+            let cur = inp ? (parseInt(inp.value) || 1) : 1;
+            setCardQty(productId, cur + delta);
+        }
+    </script>
+</body>
+</html>

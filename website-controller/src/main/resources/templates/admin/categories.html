@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Categories - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('categories')}"></div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; align-items: start;">
+            <!-- Create Category Form -->
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+                <h3 style="font-weight: 800; font-size: 1.2rem; color: var(--gray-900); margin-bottom: 1.25rem;">+ Create New Category</h3>
+
+                <form th:action="@{/admin/categories/save}" method="post">
+                    <div style="margin-bottom: 1.25rem;">
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--gray-700); margin-bottom: 0.35rem;">Category Name *</label>
+                        <input type="text" name="categoryName" placeholder="e.g. Footwear, Groceries..." required
+                               style="width: 100%; padding: 0.65rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.9rem;">
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--gray-700); margin-bottom: 0.35rem;">Description</label>
+                        <textarea name="description" rows="3" placeholder="Category brief overview..."
+                                  style="width: 100%; padding: 0.65rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.9rem;"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="font-weight: 700; padding: 0.65rem 1rem;">Create Category</button>
+                </form>
+            </div>
+
+            <!-- Categories List Table -->
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;">
+                <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--gray-200);">
+                    <h3 style="font-weight: 800; font-size: 1.2rem; color: var(--gray-900); margin: 0;">Marketplace Taxonomies</h3>
+                </div>
+
+                <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+                        <tr>
+                            <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">ID</th>
+                            <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Category Name</th>
+                            <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Description</th>
+                            <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${categories == null or categories.isEmpty()}">
+                            <td colspan="4" style="padding: 2.5rem; text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+                                No categories defined yet.
+                            </td>
+                        </tr>
+                        <tr th:each="cat : ${categories}" style="border-bottom: 1px solid var(--gray-100);">
+                            <td style="padding: 1rem 1.25rem; font-weight: 700; color: var(--gray-900);" th:text="'#' + ${cat.categoryId}">#1</td>
+                            <td style="padding: 1rem 1.25rem; font-weight: 800; color: var(--gray-900);" th:text="${cat.categoryName}">Electronics</td>
+                            <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray-600);" th:text="${cat.description}">Category description</td>
+                            <td style="padding: 1rem 1.25rem;">
+                                <form th:action="@{'/admin/categories/' + ${cat.categoryId} + '/delete'}" method="post" style="display: inline;" onsubmit="return confirm('Delete this category taxonomy?');">
+                                    <button type="submit" class="btn btn-sm" style="background: #ef4444; color: white; padding: 0.35rem 0.65rem; font-size: 0.8rem; border: none; border-radius: var(--radius-xs);">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

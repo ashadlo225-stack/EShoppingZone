@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<div th:fragment="alerts">
+    <div th:if="${successMsg}" class="alert alert-success">
+        <span>✅</span>
+        <span th:text="${successMsg}">Success message</span>
+    </div>
+    <div th:if="${errorMsg}" class="alert alert-error">
+        <span>⚠️</span>
+        <span th:text="${errorMsg}">Error message</span>
+    </div>
+</div>
+</body>
+</html>

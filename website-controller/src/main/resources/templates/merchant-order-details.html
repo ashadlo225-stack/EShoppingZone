@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Order Details #<span th:text="${order.orderId}">1001</span> - EShoppingZone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .order-details-container {
+            max-width: 1150px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .details-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stepper-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            margin: 2rem 0;
+        }
+        .stepper-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            text-align: center;
+        }
+        .step-bubble {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            background: #e2e8f0;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .step-bubble.active {
+            background: #ea580c;
+            color: #ffffff;
+            box-shadow: 0 0 0 6px #ffedd5;
+        }
+        .step-bubble.completed {
+            background: #16a34a;
+            color: #ffffff;
+        }
+        .step-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .table-items {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-items th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.95rem 1.15rem;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .table-items td {
+            padding: 1.15rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="order-details-container">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <a th:href="@{/merchant/orders}" style="color: #ea580c; font-weight: 700; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; margin-bottom: 0.5rem;">
+                    &larr; Back to Merchant Orders Hub
+                </a>
+                <h1 style="font-weight: 900; font-size: 1.95rem; color: #0f172a; margin: 0;">
+                    Merchant Order #<span th:text="${order.orderId}">1001</span>
+                </h1>
+                <p style="color: #64748b; font-size: 0.92rem; margin-top: 0.25rem; margin-bottom: 0;">
+                    Placed on <strong th:text="${#temporals.format(order.orderDate, 'dd-MMM-yyyy, hh:mm a')}">Date</strong>
+                </p>
+            </div>
+
+            <!-- Top Action Controls -->
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                <!-- Accept / Process Order -->
+                <form th:if="${order.orderStatus == 'CREATED' or order.orderStatus == 'CONFIRMED'}" th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" method="post">
+                    <input type="hidden" name="action" value="ACCEPT">
+                    <button type="submit" class="btn btn-primary" style="background: #16a34a; border-color: #16a34a; font-weight: 800;">
+                        ✓ Accept &amp; Process Order
+                    </button>
+                </form>
+
+                <!-- Pack Product -->
+                <form th:if="${order.orderStatus == 'PROCESSING'}" th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" method="post">
+                    <input type="hidden" name="action" value="PACK">
+                    <button type="submit" class="btn btn-primary" style="background: #2563eb; border-color: #2563eb; font-weight: 800;">
+                        📦 Pack Product
+                    </button>
+                </form>
+
+                <!-- Mark Ready for Pickup -->
+                <form th:if="${order.orderStatus == 'PACKED'}" th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" method="post">
+                    <input type="hidden" name="action" value="READY_FOR_PICKUP">
+                    <button type="submit" class="btn btn-primary" style="background: #7c3aed; border-color: #7c3aed; font-weight: 800;">
+                        🚚 Mark Ready for Pickup
+                    </button>
+                </form>
+
+                <!-- Reject Order Button -->
+                <form th:if="${order.orderStatus != 'DELIVERED' and order.orderStatus != 'CANCELLED' and order.orderStatus != 'REFUNDED'}" 
+                      th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" 
+                      method="post" 
+                      onsubmit="return handleRejectDetailsSubmit(event, this, [[${order.orderId}]]);"
+                      style="display: inline-block; margin: 0;">
+                    <input type="hidden" name="action" value="REJECT">
+                    <input type="hidden" name="reason" value="Out of stock / Merchant rejected">
+                    <input type="hidden" name="returnUrl" th:value="@{/merchant/orders/{id}(id=${order.orderId})}">
+                    <button type="submit" 
+                            class="btn btn-outline" 
+                            style="color: #dc2626; border-color: #fca5a5; font-weight: 700; background: #fff; cursor: pointer;">
+                        ✕ Reject Order
+                    </button>
+                </form>
+
+                <!-- Invoice -->
+                <a th:href="@{/orders/{id}/invoice(id=${order.orderId})}" target="_blank" class="btn btn-secondary" style="font-weight: 700;">
+                    🧾 Tax Invoice
+                </a>
+            </div>
+        </div>
+
+        <!-- Order Workflow Stepper -->
+        <div class="details-card">
+            <h3 style="font-weight: 800; font-size: 1.1rem; color: #0f172a; margin: 0 0 1.25rem 0;">Fulfillment Lifecycle Tracker</h3>
+            <div class="stepper-container">
+                <!-- Step 1: Placed -->
+                <div class="stepper-step">
+                    <div class="step-bubble" th:classappend="${order.orderStatus != 'CANCELLED' ? 'completed' : 'step-bubble'}">✓</div>
+                    <div class="step-label">1. Order Placed</div>
+                </div>
+                <!-- Step 2: Processing -->
+                <div class="stepper-step">
+                    <div class="step-bubble" th:classappend="${order.orderStatus == 'PROCESSING' or order.orderStatus == 'PACKED' or order.orderStatus == 'READY_FOR_PICKUP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? 'completed' : ''}">✓</div>
+                    <div class="step-label">2. Processing</div>
+                </div>
+                <!-- Step 3: Packed -->
+                <div class="stepper-step">
+                    <div class="step-bubble" th:classappend="${order.orderStatus == 'PACKED' or order.orderStatus == 'READY_FOR_PICKUP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? 'completed' : ''}">✓</div>
+                    <div class="step-label">3. Packed</div>
+                </div>
+                <!-- Step 4: Ready for Pickup -->
+                <div class="stepper-step">
+                    <div class="step-bubble" th:classappend="${order.orderStatus == 'READY_FOR_PICKUP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? 'completed' : ''}">✓</div>
+                    <div class="step-label">4. Ready for Pickup</div>
+                </div>
+                <!-- Step 5: Delivered -->
+                <div class="stepper-step">
+                    <div class="step-bubble" th:classappend="${order.orderStatus == 'DELIVERED' ? 'completed' : ''}">✓</div>
+                    <div class="step-label">5. Delivered</div>
+                </div>
+            </div>
+
+            <!-- Cancelled Notice -->
+            <div th:if="${order.orderStatus == 'CANCELLED'}" style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 1rem 1.25rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 1.5rem;">✕</span>
+                <div>
+                    <div style="font-weight: 800; color: #dc2626; font-size: 0.95rem;">Order Cancelled / Rejected</div>
+                    <div style="font-size: 0.85rem; color: #7f1d1d;">This order has been cancelled. Inventory was restocked, and customer payment refund was issued.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer & Order Information Grid -->
+        <div class="order-grid">
+            <!-- Customer & Delivery -->
+            <div class="details-card">
+                <div class="card-title">
+                    <span>📍</span> Customer &amp; Shipping Details
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Customer ID</span>
+                    <span class="info-val" th:text="'#' + ${order.customerId}">#1</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Customer Email</span>
+                    <span class="info-val" th:text="${order.customerEmail != null ? order.customerEmail : 'Registered Customer'}">customer@example.com</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Delivery Address</span>
+                    <span class="info-val" th:text="${order.shippingAddress}">123 Main Street</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Order Status</span>
+                    <span class="info-val">
+                        <span class="badge"
+                              th:classappend="${order.orderStatus == 'DELIVERED' ? 'badge-success' : (order.orderStatus == 'CANCELLED' ? 'badge-danger' : (order.orderStatus == 'PROCESSING' or order.orderStatus == 'PACKED' or order.orderStatus == 'READY_FOR_PICKUP' ? 'badge-primary' : 'badge-warning'))}"
+                              th:text="${order.orderStatus}">CONFIRMED</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Payment & Financials -->
+            <div class="details-card">
+                <div class="card-title">
+                    <span>💳</span> Payment &amp; Billing Summary
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Payment Mode</span>
+                    <span class="info-val" style="font-weight: 800; color: #0f172a;" th:text="${order.paymentMode}">ONLINE_UPI</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Payment Status</span>
+                    <span class="info-val">
+                        <span class="badge" th:classappend="${order.paymentStatus == 'SUCCESS' ? 'badge-success' : (order.paymentStatus == 'REFUNDED' ? 'badge-secondary' : 'badge-danger')}" th:text="${order.paymentStatus}">SUCCESS</span>
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Total Purchased Items</span>
+                    <span class="info-val" th:text="${order.totalQuantity} + ' unit(s)'">1 unit(s)</span>
+                </div>
+                <div class="info-row" style="border-bottom: none;">
+                    <span class="info-key" style="font-size: 1rem; font-weight: 800; color: #0f172a;">Total Amount</span>
+                    <span class="info-val" style="font-size: 1.25rem; font-weight: 900; color: #ea580c;">₹<span th:text="${order.amountPaid}">0.00</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchased Products Table -->
+        <div class="details-card" style="padding: 0; overflow: hidden;">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; background: #ffffff;">
+                <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a; margin: 0;">Purchased Items Specification</h3>
+            </div>
+            <table class="table-items">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th style="text-align: right;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${order.orderItems}">
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.85rem;">
+                                <img th:if="${item.productImage != null}" th:src="${item.productImage}" style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0;" alt="Product">
+                                <div>
+                                    <a th:href="@{/products/{id}(id=${item.productId})}" target="_blank" style="font-weight: 800; color: #0f172a; text-decoration: none; font-size: 0.95rem;" th:text="${item.productName}">Product Name</a>
+                                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.15rem;">Product ID: #<span th:text="${item.productId}">1</span></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-weight: 700; color: #334155;">₹<span th:text="${item.unitPrice}">0.00</span></td>
+                        <td style="font-weight: 800; color: #0f172a;" th:text="${item.quantity}">1</td>
+                        <td style="text-align: right; font-weight: 900; font-size: 1.05rem; color: #0f172a;">
+                            ₹<span th:text="${item.subtotal}">0.00</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    <script>
+        function handleRejectDetailsSubmit(event, form, orderId) {
+            event.preventDefault();
+            const reason = prompt("Reject Order #" + orderId + "\n\nPlease enter the reason for rejection (Stock will be restocked and customer payment refunded):", "Item out of stock / unable to fulfill");
+            if (reason !== null) {
+                const finalReason = reason.trim() ? reason.trim() : "Item out of stock / Merchant rejected";
+                const reasonInput = form.querySelector('input[name="reason"]');
+                if (reasonInput) reasonInput.value = finalReason;
+                form.submit();
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>

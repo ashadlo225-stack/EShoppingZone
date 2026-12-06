@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet Transactions Ledger - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('transactions')}"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+                <h2 style="font-weight: 800; font-size: 1.35rem; color: var(--gray-900); margin: 0;">Wallet Transactions Ledger</h2>
+                <p style="color: var(--gray-500); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Double-entry digital wallet statements for top-ups, checkout debits, and refunds.</p>
+            </div>
+            
+            <form th:action="@{/admin/transactions}" method="get" style="display: flex; gap: 0.5rem;">
+                <input type="number" name="customerId" th:value="${customerId}" placeholder="Filter by Customer ID..." 
+                       style="padding: 0.55rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.85rem; width: 220px;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.55rem 1rem; font-size: 0.85rem; font-weight: 700;">Filter</button>
+            </form>
+        </div>
+
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;">
+            <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+                    <tr>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">ID</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Type</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Amount</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Remarks / Description</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${statements == null or statements.isEmpty()}">
+                        <td colspan="5" style="padding: 2.5rem; text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+                            No wallet transactions recorded.
+                        </td>
+                    </tr>
+                    <tr th:each="s : ${statements}" style="border-bottom: 1px solid var(--gray-100);">
+                        <td style="padding: 1rem 1.25rem; font-weight: 800; color: var(--gray-900);" th:text="'#' + ${s.statementId}">#1</td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <span class="badge" 
+                                  th:classappend="${s.transactionType == 'CREDIT' ? 'badge-success' : 'badge-danger'}"
+                                  th:text="${s.transactionType}">CREDIT</span>
+                        </td>
+                        <td style="padding: 1rem 1.25rem; font-weight: 800;" 
+                            th:styleappend="${s.transactionType == 'CREDIT'} ? 'color: var(--success);' : 'color: var(--danger);'"
+                            th:text="${(s.transactionType == 'CREDIT' ? '+' : '-') + ' ₹' + #numbers.formatDecimal(s.amount, 1, 2)}">+ ₹500.00</td>
+                        <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray-700);" th:text="${s.remarks}">Payment for Order #1</td>
+                        <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray-500);" th:text="${#temporals.format(s.transactionDate, 'MMM dd, yyyy HH:mm')}">Date</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Admin Transactions Pagination -->
+        <div th:replace="~{fragments/pagination :: pagination(${pagedTransactions}, '/admin/transactions')}"></div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

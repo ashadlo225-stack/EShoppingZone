@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Order #' + order.orderId + ' Tracking - EShoppingZone'}">Order Details - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #059669;
+            background: rgba(5, 150, 105, 0.1);
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(5, 150, 105, 0.25);
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #059669;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s infinite;
+        }
+        @keyframes pulse-dot {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 8px rgba(5, 150, 105, 0.8); }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <a th:href="@{/orders}" style="font-size: 0.85rem; font-weight: 600; color: var(--gray-600);">&larr; Back to Order History</a>
+                <h1 style="font-weight: 800; margin-top: 0.25rem;">Order #<span id="order-id-val" th:text="${order.orderId}">1001</span></h1>
+            </div>
+            
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <div class="live-indicator" id="live-indicator-badge">
+                    <span class="live-dot"></span>
+                    <span>Live Tracking</span>
+                </div>
+                <span id="main-status-badge" class="badge" style="font-size: 0.9rem; padding: 0.5rem 1rem;"
+                      th:classappend="${order.orderStatus == 'DELIVERED' ? 'badge-success' : (order.orderStatus == 'CANCELLED' ? 'badge-danger' : (order.orderStatus == 'OUT_FOR_DELIVERY' ? 'badge-primary' : (order.orderStatus == 'SHIPPED' ? 'badge-primary' : 'badge-secondary')))}"
+                      th:text="${order.orderStatus}">CONFIRMED</span>
+            </div>
+        </div>
+
+        <!-- Live Visual Order Tracking Stepper (For Forward Shipping) -->
+        <div class="order-tracker-card" id="tracker-card-container" 
+             th:if="${order.orderStatus != 'CANCELLED' and order.orderStatus != 'REFUND_REQUESTED' and order.orderStatus != 'RETURN_APPROVED' and order.orderStatus != 'PICKUP_PENDING' and order.orderStatus != 'RETURN_PICKED_UP' and order.orderStatus != 'RETURN_IN_TRANSIT' and order.orderStatus != 'RECEIVED_AT_HUB' and order.orderStatus != 'UNDER_INSPECTION' and order.orderStatus != 'RETURN_ACCEPTED' and order.orderStatus != 'REFUND_CREDITED' and order.orderStatus != 'RETURN_COMPLETED' and order.orderStatus != 'RETURN_REJECTED' and order.orderStatus != 'REFUNDED'}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <h3 style="font-weight: 800; font-size: 1.15rem; color: var(--gray-900); margin: 0;">🚚 Live Shipment Tracking</h3>
+                    <small style="color: var(--gray-500); font-size: 0.8rem;">Auto-updates in real-time</small>
+                </div>
+                <div id="tracker-status-pill">
+                    <span class="badge badge-success" th:if="${order.orderStatus == 'DELIVERED'}">🎉 Delivered Successfully</span>
+                    <span class="badge badge-primary" th:if="${order.orderStatus == 'OUT_FOR_DELIVERY'}">🛵 Out for Delivery Today</span>
+                    <span class="badge badge-primary" th:if="${order.orderStatus == 'SHIPPED'}">📦 Package Dispatched & In Transit</span>
+                    <span class="badge badge-secondary" th:if="${order.orderStatus == 'PROCESSING'}">⚙️ Processing at Logistics Hub</span>
+                    <span class="badge badge-secondary" th:if="${order.orderStatus == 'CONFIRMED' or order.orderStatus == 'CREATED'}">📝 Order Placed & Confirmed</span>
+                </div>
+            </div>
+            
+            <div class="tracker-stepper">
+                <!-- Progress Line -->
+                <div class="tracker-progress-bar">
+                    <div id="tracker-progress-fill" class="tracker-progress-fill" 
+                         th:style="'width: ' + (${order.orderStatus == 'DELIVERED'} ? '100%' : (${order.orderStatus == 'OUT_FOR_DELIVERY'} ? '75%' : (${order.orderStatus == 'SHIPPED'} ? '50%' : (${order.orderStatus == 'PROCESSING'} ? '25%' : '0%'))))">
+                    </div>
+                </div>
+
+                <!-- Step 1: Placed -->
+                <div id="step-placed" class="tracker-step" th:classappend="${order.orderStatus == 'DELIVERED' or order.orderStatus == 'OUT_FOR_DELIVERY' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'PROCESSING'} ? 'completed' : 'active'">
+                    <div class="tracker-node">📝</div>
+                    <div class="tracker-label">Order Placed</div>
+                    <div style="font-size: 0.72rem; color: var(--gray-500); margin-top: 0.2rem;" th:text="${#temporals.format(order.orderDate, 'dd-MMM')}">Date</div>
+                </div>
+
+                <!-- Step 2: Processing -->
+                <div id="step-processing" class="tracker-step" th:classappend="${order.orderStatus == 'DELIVERED' or order.orderStatus == 'OUT_FOR_DELIVERY' or order.orderStatus == 'SHIPPED'} ? 'completed' : (${order.orderStatus == 'PROCESSING'} ? 'active' : '')">
+                    <div class="tracker-node">⚙️</div>
+                    <div class="tracker-label">Processing</div>
+                    <div style="font-size: 0.72rem; color: var(--gray-500); margin-top: 0.2rem;">Logistics Hub</div>
+                </div>
+
+                <!-- Step 3: Shipped -->
+                <div id="step-shipped" class="tracker-step" th:classappend="${order.orderStatus == 'DELIVERED' or order.orderStatus == 'OUT_FOR_DELIVERY'} ? 'completed' : (${order.orderStatus == 'SHIPPED'} ? 'active' : '')">
+                    <div class="tracker-node">🚚</div>
+                    <div class="tracker-label">Shipped</div>
+                    <div style="font-size: 0.72rem; color: var(--gray-500); margin-top: 0.2rem;">In Transit</div>
+                </div>
+
+                <!-- Step 4: Out for Delivery -->
+                <div id="step-out" class="tracker-step" th:classappend="${order.orderStatus == 'DELIVERED'} ? 'completed' : (${order.orderStatus == 'OUT_FOR_DELIVERY'} ? 'active' : '')">
+                    <div class="tracker-node">🛵</div>
+                    <div class="tracker-label">Out for Delivery</div>
+                    <div style="font-size: 0.72rem; color: var(--gray-500); margin-top: 0.2rem;">Courier Agent</div>
+                </div>
+
+                <!-- Step 5: Delivered -->
+                <div id="step-delivered" class="tracker-step" th:classappend="${order.orderStatus == 'DELIVERED'} ? 'completed' : ''">
+                    <div class="tracker-node">🎉</div>
+                    <div class="tracker-label">Delivered</div>
+                    <div style="font-size: 0.72rem; color: var(--gray-500); margin-top: 0.2rem;">Dropoff Complete</div>
+                </div>
+            </div>
+
+            <!-- Customer Delivery Handover OTP -->
+            <div th:if="${order.deliveryOtp != null and order.orderStatus != 'DELIVERED' and order.orderStatus != 'CANCELLED'}" 
+                 style="background: linear-gradient(135deg, #FFF2E5 0%, #FFE4CC 100%); border: 1.5px dashed #FF6B00; border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-top: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div style="font-size: 1.8rem;">🔐</div>
+                    <div>
+                        <div style="font-size: 0.85rem; font-weight: 800; color: #7C2D12; text-transform: uppercase; letter-spacing: 0.05em;">Secure Delivery Handover OTP</div>
+                        <div style="font-size: 0.78rem; color: #9A3412;">Share this 4-digit code with the courier agent upon receiving your package to confirm delivery.</div>
+                    </div>
+                </div>
+                <div style="background: #ffffff; border: 2px solid #FF6B00; border-radius: var(--radius-sm); padding: 0.4rem 1.25rem; font-size: 1.6rem; font-weight: 900; letter-spacing: 0.25em; color: #FF6B00; font-family: monospace; box-shadow: var(--shadow-sm);"
+                     th:text="${order.deliveryOtp}">
+                    4829
+                </div>
+            </div>
+        </div>
+
+        <!-- Dedicated Reverse Logistics Return Tracking Stepper (When Return is Initiated) -->
+        <div class="order-tracker-card" id="return-tracker-card-container" 
+             th:if="${order.orderStatus == 'REFUND_REQUESTED' or order.orderStatus == 'RETURN_APPROVED' or order.orderStatus == 'PICKUP_PENDING' or order.orderStatus == 'RETURN_PICKED_UP' or order.orderStatus == 'RETURN_IN_TRANSIT' or order.orderStatus == 'RECEIVED_AT_HUB' or order.orderStatus == 'UNDER_INSPECTION' or order.orderStatus == 'RETURN_ACCEPTED' or order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'RETURN_COMPLETED' or order.orderStatus == 'RETURN_REJECTED' or order.orderStatus == 'REFUNDED'}"
+             style="background: #FFFFFF; border: 1.5px solid #FED7AA; border-radius: var(--radius); padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <div style="background: #FFF2E5; color: #FF6B00; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">↩️</div>
+                    <div>
+                        <h3 style="font-weight: 800; font-size: 1.15rem; color: #0F172A; margin: 0;">Reverse Logistics &amp; Return Progress</h3>
+                        <small style="color: #64748B; font-size: 0.8rem;">Multi-stage product return and wallet settlement tracking</small>
+                    </div>
+                </div>
+                <div>
+                    <span class="badge badge-warning" th:if="${order.orderStatus == 'REFUND_REQUESTED'}">⏳ 1. Return Requested</span>
+                    <span class="badge badge-warning" th:if="${order.orderStatus == 'RETURN_APPROVED' or order.orderStatus == 'PICKUP_PENDING'}">📦 2. Pickup Scheduled</span>
+                    <span class="badge badge-primary" th:if="${order.orderStatus == 'RETURN_PICKED_UP'}">🛵 3. Picked Up from Doorstep</span>
+                    <span class="badge badge-primary" th:if="${order.orderStatus == 'RETURN_IN_TRANSIT'}">🚚 4. In Transit to Hub</span>
+                    <span class="badge badge-primary" th:if="${order.orderStatus == 'RECEIVED_AT_HUB'}">🏢 5. Received at Hub</span>
+                    <span class="badge badge-warning" th:if="${order.orderStatus == 'UNDER_INSPECTION'}">🔍 6. Under QA Inspection</span>
+                    <span class="badge badge-success" th:if="${order.orderStatus == 'RETURN_ACCEPTED'}">✅ 7. Return Accepted</span>
+                    <span class="badge badge-success" th:if="${order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'REFUNDED' or order.orderStatus == 'RETURN_COMPLETED'}">🎉 8. Refund Credited &amp; Completed</span>
+                    <span class="badge badge-danger" th:if="${order.orderStatus == 'RETURN_REJECTED'}">❌ Return Rejected</span>
+                </div>
+            </div>
+
+            <!-- Multi-Stage Stepper Nodes -->
+            <div class="tracker-stepper" style="display: flex; justify-content: space-between; position: relative; margin-top: 1rem;">
+                
+                <!-- Progress Line -->
+                <div class="tracker-progress-bar" style="position: absolute; top: 20px; left: 5%; width: 90%; height: 4px; background: #E2E8F0; z-index: 1;">
+                    <div class="tracker-progress-fill" 
+                         th:style="'width: ' + (${order.orderStatus == 'REFUNDED' or order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'RETURN_COMPLETED' or order.orderStatus == 'RETURN_ACCEPTED'} ? '100%' : (${order.orderStatus == 'UNDER_INSPECTION'} ? '80%' : (${order.orderStatus == 'RECEIVED_AT_HUB'} ? '60%' : (${order.orderStatus == 'RETURN_IN_TRANSIT'} ? '45%' : (${order.orderStatus == 'RETURN_PICKED_UP'} ? '30%' : (${order.orderStatus == 'RETURN_APPROVED' or order.orderStatus == 'PICKUP_PENDING'} ? '15%' : '0%'))))))"
+                         style="height: 100%; background: linear-gradient(90deg, #FF6B00, #16A34A); transition: width 0.4s ease;">
+                    </div>
+                </div>
+
+                <!-- 1. Requested -->
+                <div class="tracker-step completed" style="flex: 1; text-align: center; position: relative; z-index: 2;">
+                    <div class="tracker-node" style="width: 40px; height: 40px; margin: 0 auto 0.5rem; border-radius: 50%; background: #FFF2E5; border: 2px solid #FF6B00; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">📝</div>
+                    <div class="tracker-label" style="font-weight: 700; font-size: 0.8rem; color: #0F172A;">Requested</div>
+                    <div style="font-size: 0.7rem; color: #64748B;">Claim Sent</div>
+                </div>
+
+                <!-- 2. Pickup Scheduled -->
+                <div class="tracker-step" 
+                     th:classappend="${order.orderStatus != 'REFUND_REQUESTED'} ? 'completed' : ''"
+                     style="flex: 1; text-align: center; position: relative; z-index: 2;">
+                    <div class="tracker-node" style="width: 40px; height: 40px; margin: 0 auto 0.5rem; border-radius: 50%; background: #FFF2E5; border: 2px solid #FF6B00; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">📦</div>
+                    <div class="tracker-label" style="font-weight: 700; font-size: 0.8rem; color: #0F172A;">Approved</div>
+                    <div style="font-size: 0.7rem; color: #64748B;">Pickup Pending</div>
+                </div>
+
+                <!-- 3. Picked Up -->
+                <div class="tracker-step" 
+                     th:classappend="${order.orderStatus == 'RETURN_PICKED_UP' or order.orderStatus == 'RETURN_IN_TRANSIT' or order.orderStatus == 'RECEIVED_AT_HUB' or order.orderStatus == 'UNDER_INSPECTION' or order.orderStatus == 'RETURN_ACCEPTED' or order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'RETURN_COMPLETED' or order.orderStatus == 'REFUNDED'} ? 'completed' : ''"
+                     style="flex: 1; text-align: center; position: relative; z-index: 2;">
+                    <div class="tracker-node" style="width: 40px; height: 40px; margin: 0 auto 0.5rem; border-radius: 50%; background: #F1F5F9; border: 2px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">🛵</div>
+                    <div class="tracker-label" style="font-weight: 700; font-size: 0.8rem; color: #0F172A;">Picked Up</div>
+                    <div style="font-size: 0.7rem; color: #64748B;">At Doorstep</div>
+                </div>
+
+                <!-- 4. In Transit -->
+                <div class="tracker-step" 
+                     th:classappend="${order.orderStatus == 'RETURN_IN_TRANSIT' or order.orderStatus == 'RECEIVED_AT_HUB' or order.orderStatus == 'UNDER_INSPECTION' or order.orderStatus == 'RETURN_ACCEPTED' or order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'RETURN_COMPLETED' or order.orderStatus == 'REFUNDED'} ? 'completed' : ''"
+                     style="flex: 1; text-align: center; position: relative; z-index: 2;">
+                    <div class="tracker-node" style="width: 40px; height: 40px; margin: 0 auto 0.5rem; border-radius: 50%; background: #F1F5F9; border: 2px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">🚚</div>
+                    <div class="tracker-label" style="font-weight: 700; font-size: 0.8rem; color: #0F172A;">In Transit</div>
+                    <div style="font-size: 0.7rem; color: #64748B;">En Route</div>
+                </div>
+
+                <!-- 5. Received at Hub -->
+                <div class="tracker-step" 
+                     th:classappend="${order.orderStatus == 'RECEIVED_AT_HUB' or order.orderStatus == 'UNDER_INSPECTION' or order.orderStatus == 'RETURN_ACCEPTED' or order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'RETURN_COMPLETED' or order.orderStatus == 'REFUNDED'} ? 'completed' : ''"
+                     style="flex: 1; text-align: center; position: relative; z-index: 2;">
+                    <div class="tracker-node" style="width: 40px; height: 40px; margin: 0 auto 0.5rem; border-radius: 50%; background: #F1F5F9; border: 2px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">🏢</div>
+                    <div class="tracker-label" style="font-weight: 700; font-size: 0.8rem; color: #0F172A;">At Hub</div>
+                    <div style="font-size: 0.7rem; color: #64748B;">Warehouse</div>
+                </div>
+
+                <!-- 6. Under Inspection -->
+                <div class="tracker-step" 
+                     th:classappend="${order.orderStatus == 'UNDER_INSPECTION' or order.orderStatus == 'RETURN_ACCEPTED' or order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'RETURN_COMPLETED' or order.orderStatus == 'REFUNDED'} ? 'completed' : ''"
+                     style="flex: 1; text-align: center; position: relative; z-index: 2;">
+                    <div class="tracker-node" style="width: 40px; height: 40px; margin: 0 auto 0.5rem; border-radius: 50%; background: #F1F5F9; border: 2px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">🔍</div>
+                    <div class="tracker-label" style="font-weight: 700; font-size: 0.8rem; color: #0F172A;">Inspection</div>
+                    <div style="font-size: 0.7rem; color: #64748B;">QA Check</div>
+                </div>
+
+                <!-- 7. Refund Credited & Completed -->
+                <div class="tracker-step" 
+                     th:classappend="${order.orderStatus == 'REFUNDED' or order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'RETURN_COMPLETED' or order.orderStatus == 'RETURN_ACCEPTED'} ? 'completed' : ''"
+                     style="flex: 1; text-align: center; position: relative; z-index: 2;">
+                    <div class="tracker-node" style="width: 40px; height: 40px; margin: 0 auto 0.5rem; border-radius: 50%; background: #F0FDF4; border: 2px solid #16A34A; color: #16A34A; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">🎉</div>
+                    <div class="tracker-label" style="font-weight: 800; font-size: 0.8rem; color: #15803D;">Refunded</div>
+                    <div style="font-size: 0.7rem; color: #166534;">Wallet Credited</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancelled Alert Banner -->
+        <div id="cancelled-banner" th:style="${order.orderStatus == 'CANCELLED'} ? 'background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius); padding: 1.5rem; margin-bottom: 2rem; display: flex; gap: 1rem; align-items: center;' : 'display: none;'">
+            <div style="font-size: 2rem;">❌</div>
+            <div>
+                <h3 style="font-weight: 800; color: #991b1b; margin-bottom: 0.25rem;">Order Cancelled</h3>
+                <p style="color: #b91c1c; font-size: 0.9rem; margin: 0;">This order was cancelled. Any digital wallet charges have been refunded to your wallet account.</p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+            
+            <!-- Left: Order Items & Delivery Address -->
+            <div>
+                <!-- Items Table -->
+                <div class="table-responsive" style="margin-bottom: 2rem;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${order.orderItems}">
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 1rem;">
+                                        <img th:src="${item.productImage}" th:alt="${item.productName}" 
+                                             style="width: 50px; height: 50px; object-fit: cover; border-radius: var(--radius-sm); background: var(--gray-100);">
+                                        <div>
+                                            <a th:href="@{/products/{id}(id=${item.productId})}" style="font-weight: 700; color: var(--gray-900);" th:text="${item.productName}">Product</a>
+                                            <div style="font-size: 0.75rem; color: var(--gray-600);">Product #<span th:text="${item.productId}">1</span></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>₹<span th:text="${item.price}">0.00</span></td>
+                                <td th:text="${item.quantity}">1</td>
+                                <td style="font-weight: 700; color: var(--primary);">₹<span th:text="${item.subtotal}">0.00</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Shipping Address -->
+                <div style="background: var(--white); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 700; margin-bottom: 0.75rem;">📦 Shipping & Destination</h3>
+                    <p style="color: var(--gray-800); line-height: 1.5;" th:text="${order.shippingAddress}">Address text here...</p>
+                </div>
+            </div>
+
+            <!-- Right: Payment summary & Actions -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Payment Summary -->
+                <div style="background: var(--white); padding: 1.75rem; border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 800; margin-bottom: 1.25rem;">Payment Information</h3>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: var(--gray-600);">
+                        <span>Placed On:</span>
+                        <span style="font-weight: 600; color: var(--gray-900);" th:text="${#temporals.format(order.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: var(--gray-600);">
+                        <span>Payment Mode:</span>
+                        <span style="font-weight: 600; color: var(--gray-900);" th:text="${order.paymentMode}">WALLET</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: var(--gray-600);">
+                        <span>Payment Status:</span>
+                        <span id="payment-status-badge" class="badge" 
+                              th:classappend="${order.paymentStatus == 'SUCCESS' ? 'badge-success' : (order.paymentStatus == 'REFUNDED' ? 'badge-warning' : 'badge-secondary')}"
+                              th:text="${order.paymentStatus}">SUCCESS</span>
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px solid var(--gray-200); margin-bottom: 1rem;">
+
+                    <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; margin-bottom: 1.25rem;">
+                        <span>Total Paid:</span>
+                        <span style="color: var(--primary);">₹<span th:text="${order.amountPaid}">0.00</span></span>
+                    </div>
+
+                    <!-- Quick Invoice Button -->
+                    <a th:href="@{'/orders/' + ${order.orderId} + '/invoice'}" target="_blank" class="btn btn-outline btn-block" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 700; border-radius: 8px; margin-bottom: 0.5rem;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <span>📄 View & Print Invoice</span>
+                    </a>
+                </div>
+
+                <!-- Customer Refund Request Action (For Delivered Orders) -->
+                <div id="refund-card" th:if="${order.orderStatus == 'DELIVERED' and !currentUser.deliveryAgent and !currentUser.merchant}"
+                     style="background: var(--white); padding: 1.5rem; border-radius: var(--radius); border: 1.5px solid #FED7AA; box-shadow: var(--shadow-sm);">
+                    <h4 style="font-weight: 800; margin-bottom: 0.5rem; color: #EA580C;">↩️ Return Product &amp; Claim Refund</h4>
+                    <p style="font-size: 0.85rem; color: var(--gray-600); margin-bottom: 1rem; line-height: 1.5;">
+                        Received damaged goods or items not as described? Submit a return request to the merchant for refund approval.
+                    </p>
+                    <button type="button" onclick="openRefundModal()" class="btn btn-primary btn-block btn-sm" style="background: var(--primary); font-weight: 800; border-radius: 8px; padding: 0.65rem 1rem;">
+                        ↩️ Request Return &amp; Refund
+                    </button>
+                </div>
+
+                <!-- Customer Return Under Review State (Stage 1) -->
+                <div th:if="${order.orderStatus == 'REFUND_REQUESTED' and !currentUser.deliveryAgent and !currentUser.merchant}"
+                     style="background: #FFFBEB; padding: 1.5rem; border-radius: var(--radius); border: 1.5px solid #FDE68A; box-shadow: var(--shadow-sm);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <span style="font-size: 1.3rem;">⏳</span>
+                        <h4 style="font-weight: 800; margin: 0; color: #D97706;">Return Claim Under Review</h4>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #78350F; margin-bottom: 0.75rem; line-height: 1.5;">
+                        Your return request has been submitted to the merchant. Once approved, reverse doorstep pickup will be scheduled.
+                    </p>
+                    <span class="badge badge-warning" style="font-weight: 800; font-size: 0.8rem;">PENDING MERCHANT APPROVAL</span>
+                </div>
+
+                <!-- Customer Return In Logistics / Inspection (Stages 2 to 6) -->
+                <div th:if="${(order.orderStatus == 'RETURN_APPROVED' or order.orderStatus == 'PICKUP_PENDING' or order.orderStatus == 'RETURN_PICKED_UP' or order.orderStatus == 'RETURN_IN_TRANSIT' or order.orderStatus == 'RECEIVED_AT_HUB' or order.orderStatus == 'UNDER_INSPECTION') and !currentUser.deliveryAgent and !currentUser.merchant}"
+                     style="background: #EFF6FF; padding: 1.5rem; border-radius: var(--radius); border: 1.5px solid #BFDBFE; box-shadow: var(--shadow-sm);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <span style="font-size: 1.3rem;">🚚</span>
+                        <h4 style="font-weight: 800; margin: 0; color: #1E40AF;">Reverse Pickup in Progress</h4>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #1E3A8A; margin-bottom: 0.75rem; line-height: 1.5;">
+                        The merchant has approved your return claim. Our courier agent is handling doorstep collection and warehouse inspection. ₹<strong th:text="${order.amountPaid}">0.00</strong> will be credited to your wallet once inspection completes.
+                    </p>
+                    <span class="badge badge-primary" style="font-weight: 800; font-size: 0.8rem;" th:text="${order.orderStatus}">IN PROGRESS</span>
+                </div>
+
+                <!-- Customer Return Approved & Refunded State (Stages 7-9) -->
+                <div th:if="${(order.orderStatus == 'REFUNDED' or order.orderStatus == 'REFUND_CREDITED' or order.orderStatus == 'RETURN_ACCEPTED' or order.orderStatus == 'RETURN_COMPLETED') and !currentUser.deliveryAgent and !currentUser.merchant}"
+                     style="background: #F0FDF4; padding: 1.5rem; border-radius: var(--radius); border: 1.5px solid #BBF7D0; box-shadow: var(--shadow-sm);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <span style="font-size: 1.3rem;">✅</span>
+                        <h4 style="font-weight: 800; margin: 0; color: #15803D;">Return Accepted &amp; Refunded</h4>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #166534; margin-bottom: 1rem; line-height: 1.5;">
+                        QA Inspection passed! The merchant accepted your return and ₹<strong th:text="${order.amountPaid}">0.00</strong> has been refunded directly to your EShoppingZone Wallet.
+                    </p>
+                    <a th:href="@{/wallet}" class="btn btn-primary btn-block btn-sm" style="background: #16A34A; border-color: #16A34A; font-weight: 800; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                        💳 View Wallet Balance &rarr;
+                    </a>
+                </div>
+
+                <!-- Customer Return Rejected State -->
+                <div th:if="${(order.orderStatus == 'RETURN_REJECTED' or order.orderStatus == 'REJECTED') and !currentUser.deliveryAgent and !currentUser.merchant}"
+                     style="background: #FEF2F2; padding: 1.5rem; border-radius: var(--radius); border: 1.5px solid #FECACA; box-shadow: var(--shadow-sm);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <span style="font-size: 1.3rem;">❌</span>
+                        <h4 style="font-weight: 800; margin: 0; color: #DC2626;">Return Claim Declined</h4>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #991B1B; margin-bottom: 1rem; line-height: 1.5;">
+                        The merchant/QA inspector was unable to accept this return claim based on inspection guidelines.
+                    </p>
+                    <a th:href="@{/support}" class="btn btn-outline btn-block btn-sm" style="border-color: #FCA5A5; color: #DC2626; font-weight: 700; border-radius: 8px;">
+                        💬 Contact Customer Support
+                    </a>
+                </div>
+
+                <!-- Customer Cancellation Action -->
+                <div id="cancellation-card" th:if="${order.orderStatus != 'CANCELLED' and order.orderStatus != 'DELIVERED' and order.orderStatus != 'REFUNDED' and order.orderStatus != 'REFUND_REQUESTED' and order.orderStatus != 'RETURN_APPROVED' and order.orderStatus != 'RETURN_REJECTED' and !currentUser.deliveryAgent and !currentUser.merchant}"
+                     style="background: var(--white); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--gray-200);">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--danger);">Cancel Order</h4>
+                    <p style="font-size: 0.85rem; color: var(--gray-600); margin-bottom: 1rem;">
+                        If you change your mind, cancel your order before it ships. Wallet payments are refunded immediately.
+                    </p>
+                    <form th:action="@{/orders/{id}/cancel(id=${order.orderId})}" method="post" 
+                          onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                        <button type="submit" class="btn btn-danger btn-block btn-sm">Cancel Order & Refund</button>
+                    </form>
+                </div>
+
+                <!-- Refund Modal -->
+                <div id="refundModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(3px);">
+                    <div style="background: #ffffff; border-radius: 16px; width: 90%; max-width: 480px; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--gray-900);">Request Refund</h3>
+                            <button type="button" onclick="closeRefundModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #94a3b8;">&times;</button>
+                        </div>
+                        <p style="margin: 0 0 1.25rem 0; font-size: 0.88rem; color: #64748b;">Order #<span th:text="${order.orderId}">1001</span> • Amount: ₹<span th:text="${order.amountPaid}">1499.00</span></p>
+
+                        <form th:action="@{'/orders/' + ${order.orderId} + '/refund'}" method="post">
+                            <input type="hidden" name="amount" th:value="${order.amountPaid}">
+
+                            <div style="margin-bottom: 1rem;">
+                                <label style="display: block; font-weight: 700; font-size: 0.85rem; color: #334155; margin-bottom: 0.3rem;">Reason for Refund *</label>
+                                <select name="reason" required style="width: 100%; padding: 0.65rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.9rem;">
+                                    <option value="DAMAGED_ITEM">Item Arrived Damaged / Broken</option>
+                                    <option value="WRONG_ITEM">Received Wrong Product / Variant</option>
+                                    <option value="MISSING_PARTS">Missing Accessories / Components</option>
+                                    <option value="POOR_QUALITY">Defective or Quality Issues</option>
+                                    <option value="OTHER">Other Reason</option>
+                                </select>
+                            </div>
+
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display: block; font-weight: 700; font-size: 0.85rem; color: #334155; margin-bottom: 0.3rem;">Detailed Explanation</label>
+                                <textarea name="comments" rows="3" placeholder="Please describe the issue in detail..."
+                                          style="width: 100%; box-sizing: border-box; padding: 0.65rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.9rem; resize: vertical;"></textarea>
+                            </div>
+
+                            <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                                <button type="button" onclick="closeRefundModal()" class="btn btn-outline" style="padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700;">Cancel</button>
+                                <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700;">Submit Claim</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <script>
+                    function openRefundModal() {
+                        document.getElementById('refundModal').style.display = 'flex';
+                    }
+                    function closeRefundModal() {
+                        document.getElementById('refundModal').style.display = 'none';
+                    }
+                </script>
+
+                <!-- Staff Status Control (Merchant / Delivery Agent) -->
+                <div th:if="${currentUser != null and (currentUser.deliveryAgent or currentUser.merchant)}" 
+                     id="staff-status-card"
+                     style="background: #eff6ff; padding: 1.5rem; border-radius: var(--radius); border: 1px solid #bfdbfe;">
+                    
+                    <div th:if="${order.orderStatus == 'DELIVERED'}">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; color: #065f46;">
+                            <span style="font-size: 1.5rem;">🎉</span>
+                            <div>
+                                <h4 style="font-weight: 800; margin: 0; color: #065f46;">Order Delivered</h4>
+                                <p style="font-size: 0.85rem; color: #047857; margin: 0.2rem 0 0 0;">This delivery is completed and finalized. Status cannot be modified.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${order.orderStatus == 'CANCELLED'}">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; color: #991b1b;">
+                            <span style="font-size: 1.5rem;">❌</span>
+                            <div>
+                                <h4 style="font-weight: 800; margin: 0; color: #991b1b;">Order Cancelled</h4>
+                                <p style="font-size: 0.85rem; color: #b91c1c; margin: 0.2rem 0 0 0;">This order is cancelled and refunded. Status cannot be modified.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${order.orderStatus != 'DELIVERED' and order.orderStatus != 'CANCELLED'}">
+                        <h4 style="font-weight: 800; color: #1e40af; margin-bottom: 0.75rem;">🚚 Logistics & Status Control</h4>
+                        <p style="font-size: 0.85rem; color: #3b82f6; margin-bottom: 1rem;">Update order dispatch pipeline.</p>
+                        
+                        <form th:action="@{/orders/{id}/status(id=${order.orderId})}" method="post">
+                            <div class="form-group">
+                                <label class="form-label" style="color: #1e3a8a;">Select New Status:</label>
+                                <select name="status" class="form-control" style="background: var(--white); font-weight: 700;">
+                                    <option value="CONFIRMED" th:if="${order.orderStatus == 'CREATED' or order.orderStatus == 'CONFIRMED'}" th:selected="${order.orderStatus == 'CONFIRMED' or order.orderStatus == 'CREATED'}">CONFIRMED</option>
+                                    <option value="PROCESSING" th:if="${order.orderStatus == 'CREATED' or order.orderStatus == 'CONFIRMED' or order.orderStatus == 'PROCESSING'}" th:selected="${order.orderStatus == 'PROCESSING'}">PROCESSING</option>
+                                    <option value="SHIPPED" th:if="${order.orderStatus == 'CREATED' or order.orderStatus == 'CONFIRMED' or order.orderStatus == 'PROCESSING' or order.orderStatus == 'SHIPPED'}" th:selected="${order.orderStatus == 'SHIPPED'}">SHIPPED</option>
+                                    <option value="OUT_FOR_DELIVERY" th:if="${order.orderStatus == 'CREATED' or order.orderStatus == 'CONFIRMED' or order.orderStatus == 'PROCESSING' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'OUT_FOR_DELIVERY'}" th:selected="${order.orderStatus == 'OUT_FOR_DELIVERY'}">OUT_FOR_DELIVERY</option>
+                                    <option value="DELIVERED" th:selected="${order.orderStatus == 'DELIVERED'}">DELIVERED</option>
+                                    <option value="CANCELLED" th:selected="${order.orderStatus == 'CANCELLED'}">CANCELLED</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block btn-sm" style="font-weight: 800;">Update Pipeline Status</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Real-Time Live Order Tracking Poller -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const orderId = /*[[${order.orderId}]]*/ 0;
+            let currentStatus = /*[[${order.orderStatus}]]*/ 'CONFIRMED';
+
+            function updateUIWithStatus(status, paymentStatus) {
+                if (status === currentStatus) return;
+                currentStatus = status;
+
+                // 1. Update Main Top Status Badge
+                const mainBadge = document.getElementById('main-status-badge');
+                if (mainBadge) {
+                    mainBadge.textContent = status;
+                    mainBadge.className = 'badge ' + (
+                        status === 'DELIVERED' ? 'badge-success' :
+                        status === 'CANCELLED' ? 'badge-danger' :
+                        (status === 'OUT_FOR_DELIVERY' || status === 'SHIPPED') ? 'badge-primary' : 'badge-secondary'
+                    );
+                }
+
+                // 2. Update Payment Status Badge
+                const payBadge = document.getElementById('payment-status-badge');
+                if (payBadge && paymentStatus) {
+                    payBadge.textContent = paymentStatus;
+                    payBadge.className = 'badge ' + (
+                        paymentStatus === 'SUCCESS' ? 'badge-success' :
+                        paymentStatus === 'REFUNDED' ? 'badge-warning' : 'badge-secondary'
+                    );
+                }
+
+                // 3. Update Stepper Tracker Card
+                const trackerCard = document.getElementById('tracker-card-container');
+                const cancelledBanner = document.getElementById('cancelled-banner');
+                const cancelCard = document.getElementById('cancellation-card');
+
+                if (status === 'CANCELLED') {
+                    if (trackerCard) trackerCard.style.display = 'none';
+                    if (cancelledBanner) cancelledBanner.style.display = 'flex';
+                    if (cancelCard) cancelCard.style.display = 'none';
+                    return;
+                } else {
+                    if (trackerCard) trackerCard.style.display = 'block';
+                    if (cancelledBanner) cancelledBanner.style.display = 'none';
+                }
+
+                if (status === 'DELIVERED' && cancelCard) {
+                    cancelCard.style.display = 'none';
+                }
+
+                // Update Staff Logistics Card if present
+                const staffCard = document.getElementById('staff-status-card');
+                if (staffCard) {
+                    if (status === 'DELIVERED') {
+                        staffCard.innerHTML = '<div style="display: flex; align-items: center; gap: 0.75rem; color: #065f46;"><span style="font-size: 1.5rem;">🎉</span><div><h4 style="font-weight: 800; margin: 0; color: #065f46;">Order Delivered</h4><p style="font-size: 0.85rem; color: #047857; margin: 0.2rem 0 0 0;">This delivery is completed and finalized. Status cannot be modified.</p></div></div>';
+                    } else if (status === 'CANCELLED') {
+                        staffCard.innerHTML = '<div style="display: flex; align-items: center; gap: 0.75rem; color: #991b1b;"><span style="font-size: 1.5rem;">❌</span><div><h4 style="font-weight: 800; margin: 0; color: #991b1b;">Order Cancelled</h4><p style="font-size: 0.85rem; color: #b91c1c; margin: 0.2rem 0 0 0;">This order is cancelled and refunded. Status cannot be modified.</p></div></div>';
+                    } else {
+                        const statusSelect = staffCard.querySelector('select[name="status"]');
+                        if (statusSelect) {
+                            const pipeline = ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'];
+                            const curIdx = pipeline.indexOf(status);
+                            if (curIdx !== -1) {
+                                Array.from(statusSelect.options).forEach(opt => {
+                                    const optIdx = pipeline.indexOf(opt.value);
+                                    if (optIdx < curIdx) {
+                                        opt.remove();
+                                    }
+                                });
+                            }
+                        }
+                    }
+                }
+
+                // 4. Update Status Pill
+                const pill = document.getElementById('tracker-status-pill');
+                if (pill) {
+                    if (status === 'DELIVERED') pill.innerHTML = '<span class="badge badge-success">🎉 Delivered Successfully</span>';
+                    else if (status === 'OUT_FOR_DELIVERY') pill.innerHTML = '<span class="badge badge-primary">🛵 Out for Delivery Today</span>';
+                    else if (status === 'SHIPPED') pill.innerHTML = '<span class="badge badge-primary">📦 Package Dispatched & In Transit</span>';
+                    else if (status === 'PROCESSING') pill.innerHTML = '<span class="badge badge-secondary">⚙️ Processing at Logistics Hub</span>';
+                    else pill.innerHTML = '<span class="badge badge-secondary">📝 Order Placed & Confirmed</span>';
+                }
+
+                // 5. Update Progress Fill Bar
+                const progressFill = document.getElementById('tracker-progress-fill');
+                if (progressFill) {
+                    let pct = '0%';
+                    if (status === 'DELIVERED') pct = '100%';
+                    else if (status === 'OUT_FOR_DELIVERY') pct = '75%';
+                    else if (status === 'SHIPPED') pct = '50%';
+                    else if (status === 'PROCESSING') pct = '25%';
+                    progressFill.style.width = pct;
+                }
+
+                // 6. Update Stepper Nodes
+                const s1 = document.getElementById('step-placed');
+                const s2 = document.getElementById('step-processing');
+                const s3 = document.getElementById('step-shipped');
+                const s4 = document.getElementById('step-out');
+                const s5 = document.getElementById('step-delivered');
+
+                if (s1) s1.className = 'tracker-step ' + (['DELIVERED','OUT_FOR_DELIVERY','SHIPPED','PROCESSING'].includes(status) ? 'completed' : 'active');
+                if (s2) s2.className = 'tracker-step ' + (['DELIVERED','OUT_FOR_DELIVERY','SHIPPED'].includes(status) ? 'completed' : (status === 'PROCESSING' ? 'active' : ''));
+                if (s3) s3.className = 'tracker-step ' + (['DELIVERED','OUT_FOR_DELIVERY'].includes(status) ? 'completed' : (status === 'SHIPPED' ? 'active' : ''));
+                if (s4) s4.className = 'tracker-step ' + (status === 'DELIVERED' ? 'completed' : (status === 'OUT_FOR_DELIVERY' ? 'active' : ''));
+                if (s5) s5.className = 'tracker-step ' + (status === 'DELIVERED' ? 'delivered' : '');
+            }
+
+    <!-- Return & Refund Modal -->
+    <div id="refundModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: var(--white); width: 100%; max-width: 500px; border-radius: 12px; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); margin: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <h3 style="font-weight: 800; margin: 0; color: var(--gray-900);">↩️ Return Product &amp; Refund</h3>
+                <button type="button" onclick="closeRefundModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray-400);">&times;</button>
+            </div>
+            <form th:action="@{/orders/{id}/return(id=${order.orderId})}" method="post">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label" style="font-weight: 700; font-size: 0.9rem;">Select Reason for Return:</label>
+                    <select name="reason" class="form-control" required style="font-size: 0.9rem;">
+                        <option value="DAMAGED_ITEM">Damaged or defective item received</option>
+                        <option value="WRONG_ITEM">Incorrect item or variant delivered</option>
+                        <option value="QUALITY_NOT_AS_EXPECTED">Quality not as described on website</option>
+                        <option value="MISSING_PARTS">Missing items or accessories in parcel</option>
+                        <option value="CHANGED_MIND">No longer needed / Changed mind</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label" style="font-weight: 700; font-size: 0.9rem;">Additional Comments / Details:</label>
+                    <textarea name="comments" class="form-control" rows="3" placeholder="Please describe why you are returning this item..." style="font-size: 0.9rem;"></textarea>
+                </div>
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                    <button type="button" onclick="closeRefundModal()" class="btn btn-outline btn-sm" style="font-weight: 700;">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm" style="background: var(--primary); font-weight: 800;">Submit Return Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Real-Time Live Order Tracking Poller & Modal Control -->
+    <script th:inline="javascript">
+        function openRefundModal() {
+            const modal = document.getElementById('refundModal');
+            if (modal) modal.style.display = 'flex';
+        }
+        function closeRefundModal() {
+            const modal = document.getElementById('refundModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        /*<![CDATA[*/
+        (function() {
+            const orderId = /*[[${order.orderId}]]*/ 0;
+            let currentStatus = /*[[${order.orderStatus}]]*/ 'CONFIRMED';
+
+            function updateUIWithStatus(status, paymentStatus) {
+                if (status === currentStatus) return;
+                currentStatus = status;
+
+                const mainBadge = document.getElementById('main-status-badge');
+                if (mainBadge) {
+                    mainBadge.textContent = status;
+                    mainBadge.className = 'badge ' + (
+                        status === 'DELIVERED' ? 'badge-success' :
+                        status === 'CANCELLED' ? 'badge-danger' :
+                        (status === 'OUT_FOR_DELIVERY' || status === 'SHIPPED') ? 'badge-primary' : 'badge-secondary'
+                    );
+                }
+
+                const payBadge = document.getElementById('payment-status-badge');
+                if (payBadge && paymentStatus) {
+                    payBadge.textContent = paymentStatus;
+                    payBadge.className = 'badge ' + (
+                        paymentStatus === 'SUCCESS' ? 'badge-success' :
+                        paymentStatus === 'REFUNDED' ? 'badge-warning' : 'badge-secondary'
+                    );
+                }
+            }
+
+            setInterval(function() {
+                if (currentStatus === 'DELIVERED' || currentStatus === 'CANCELLED' || currentStatus === 'REFUNDED') return;
+                fetch('/orders/' + orderId + '/live-status')
+                    .then(response => response.json())
+                    .then(res => {
+                        if (res && res.success && res.data) {
+                            updateUIWithStatus(res.data.orderStatus, res.data.paymentStatus);
+                        }
+                    })
+                    .catch(err => console.debug('Live tracking poll check:', err));
+            }, 3000);
+        })();
+        /*]]>*/
+    </script>
+</body>
+</html>

@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.productName + ' - EShoppingZone'}">Product Details - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Flipkart Style Configuration Selectors */
+        .fk-config-container {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .fk-config-row {
+            margin-bottom: 1.1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        .fk-config-row:last-child {
+            margin-bottom: 0;
+        }
+        .fk-config-label {
+            width: 90px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #717478;
+            padding-top: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .fk-config-options {
+            display: flex;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+        .fk-chip {
+            background: #ffffff;
+            border: 1.5px solid #dcdcdc;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #212121;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            user-select: none;
+        }
+        .fk-chip:hover {
+            border-color: #2874f0;
+            color: #2874f0;
+        }
+        .fk-chip.active {
+            border: 2px solid #2874f0;
+            color: #2874f0;
+            background: #f0f7ff;
+            font-weight: 800;
+        }
+        .fk-color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+        .fk-price-tag {
+            font-size: 0.75rem;
+            background: #eef2ff;
+            color: #3730a3;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-weight: 700;
+        }
+        .fk-chip.active .fk-price-tag {
+            background: #2874f0;
+            color: #ffffff;
+        }
+        .fk-summary-bar {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2.5rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div style="background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); padding: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem;">
+            <!-- Left: Product Image -->
+            <div style="border-radius: var(--radius); overflow: hidden; background: var(--gray-100); height: 420px; display: flex; align-items: center; justify-content: center;">
+                <img th:src="${product.image}" th:alt="${product.productName}" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+
+            <!-- Right: Details & Flipkart-style Selectors -->
+            <div style="display: flex; flex-direction: column;">
+                <span class="badge badge-primary" style="width: fit-content; margin-bottom: 0.5rem;" th:text="${product.category}">Category</span>
+                <h1 style="font-size: 2rem; font-weight: 800; color: var(--gray-900); margin-bottom: 0.5rem;" th:text="${product.productName}">Product Name</h1>
+                
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                    <span class="rating-star" style="font-size: 1.1rem;">★ <span th:text="${product.rating}">4.8</span> / 5.0</span>
+                    <span style="color: var(--gray-400);">|</span>
+                    <span style="color: var(--gray-600); font-weight: 600;">Brand: <strong th:text="${product.manufacturer}">Apple</strong></span>
+                    <span style="color: var(--gray-400);">|</span>
+                    <span style="color: var(--gray-600);">Type: <span th:text="${product.productType}">Smartphone</span></span>
+                </div>
+
+                <div style="font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 1.25rem;">
+                    ₹<span id="unitPriceDisplay" th:text="${product.price}">999.99</span>
+                </div>
+
+                <!-- 1. Mobiles / Electronics Manual Configuration (Flipkart Style) -->
+                <div th:if="${product.category != null and (#strings.containsIgnoreCase(product.category, 'Electronics') or #strings.containsIgnoreCase(product.productType, 'Smartphone') or #strings.containsIgnoreCase(product.productType, 'Wearable') or #strings.containsIgnoreCase(product.productName, 'iPhone') or #strings.containsIgnoreCase(product.productName, 'OnePlus') or #strings.containsIgnoreCase(product.productName, 'Phone'))}" 
+                     class="fk-config-container">
+                    
+                    <!-- Row 1: RAM -->
+                    <div class="fk-config-row">
+                        <div class="fk-config-label">RAM</div>
+                        <div class="fk-config-options">
+                            <button type="button" class="fk-chip fk-ram-chip" data-ram="6 GB">6 GB</button>
+                            <button type="button" class="fk-chip fk-ram-chip active" data-ram="8 GB">8 GB</button>
+                            <button type="button" class="fk-chip fk-ram-chip" data-ram="12 GB">12 GB</button>
+                            <button type="button" class="fk-chip fk-ram-chip" data-ram="16 GB">16 GB</button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Storage (ROM) -->
+                    <div class="fk-config-row">
+                        <div class="fk-config-label">Storage</div>
+                        <div class="fk-config-options">
+                            <button type="button" class="fk-chip fk-rom-chip active" data-rom="128 GB" data-price-delta="0">
+                                <span>128 GB</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-rom-chip" data-rom="256 GB" data-price-delta="3000">
+                                <span>256 GB</span>
+                                <span class="fk-price-tag">+₹3,000</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-rom-chip" data-rom="512 GB" data-price-delta="7000">
+                                <span>512 GB</span>
+                                <span class="fk-price-tag">+₹7,000</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-rom-chip" data-rom="1 TB" data-price-delta="12000">
+                                <span>1 TB</span>
+                                <span class="fk-price-tag">+₹12,000</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Color -->
+                    <div class="fk-config-row">
+                        <div class="fk-config-label">Color</div>
+                        <div class="fk-config-options">
+                            <button type="button" class="fk-chip fk-color-chip active" data-color="Midnight Blue">
+                                <span class="fk-color-dot" style="background: #1e3a8a;"></span>
+                                <span>Midnight Blue</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-color-chip" data-color="Phantom Black">
+                                <span class="fk-color-dot" style="background: #18181b;"></span>
+                                <span>Phantom Black</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-color-chip" data-color="Glacier Silver">
+                                <span class="fk-color-dot" style="background: #cbd5e1;"></span>
+                                <span>Glacier Silver</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-color-chip" data-color="Pastel Lime">
+                                <span class="fk-color-dot" style="background: #84cc16;"></span>
+                                <span>Pastel Lime</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-color-chip" data-color="Deep Purple">
+                                <span class="fk-color-dot" style="background: #7e22ce;"></span>
+                                <span>Deep Purple</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Clothes / Apparel Sizes & Colors (Flipkart Style) -->
+                <div th:if="${product.category != null and (#strings.containsIgnoreCase(product.category, 'Apparel') or #strings.containsIgnoreCase(product.category, 'Cloth') or #strings.containsIgnoreCase(product.category, 'Fashion') or #strings.containsIgnoreCase(product.productType, 'Ethnic') or #strings.containsIgnoreCase(product.productType, 'Formal') or #strings.containsIgnoreCase(product.productType, 'Suit') or #strings.containsIgnoreCase(product.productName, 'Kurta') or #strings.containsIgnoreCase(product.productName, 'Shirt'))}" 
+                     class="fk-config-container">
+                    
+                    <!-- Row 1: Size -->
+                    <div class="fk-config-row">
+                        <div class="fk-config-label">Size</div>
+                        <div class="fk-config-options">
+                            <button type="button" class="fk-chip fk-size-chip" data-size="S">S</button>
+                            <button type="button" class="fk-chip fk-size-chip" data-size="M">M</button>
+                            <button type="button" class="fk-chip fk-size-chip active" data-size="L">L</button>
+                            <button type="button" class="fk-chip fk-size-chip" data-size="XL">XL</button>
+                            <button type="button" class="fk-chip fk-size-chip" data-size="XXL">XXL</button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Color -->
+                    <div class="fk-config-row">
+                        <div class="fk-config-label">Color</div>
+                        <div class="fk-config-options">
+                            <button type="button" class="fk-chip fk-apparel-color-chip active" data-color="Indigo Navy">
+                                <span class="fk-color-dot" style="background: #1e40af;"></span>
+                                <span>Indigo Navy</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-apparel-color-chip" data-color="Classic Black">
+                                <span class="fk-color-dot" style="background: #111827;"></span>
+                                <span>Classic Black</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-apparel-color-chip" data-color="Royal Maroon">
+                                <span class="fk-color-dot" style="background: #881337;"></span>
+                                <span>Royal Maroon</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-apparel-color-chip" data-color="Olive Green">
+                                <span class="fk-color-dot" style="background: #3f6212;"></span>
+                                <span>Olive Green</span>
+                            </button>
+                            <button type="button" class="fk-chip fk-apparel-color-chip" data-color="Ivory White">
+                                <span class="fk-color-dot" style="background: #f8fafc;"></span>
+                                <span>Ivory White</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Other Categories: Editions / Packs -->
+                <div th:unless="${product.category != null and (#strings.containsIgnoreCase(product.category, 'Electronics') or #strings.containsIgnoreCase(product.category, 'Apparel') or #strings.containsIgnoreCase(product.category, 'Cloth') or #strings.containsIgnoreCase(product.productType, 'Smartphone') or #strings.containsIgnoreCase(product.productType, 'Wearable'))}" 
+                     class="fk-config-container">
+                    
+                    <div class="fk-config-row">
+                        <div class="fk-config-label">Pack</div>
+                        <div class="fk-config-options">
+                            <button type="button" class="fk-chip fk-pack-chip active" data-pack="Standard Pack" data-price-delta="0">Standard Pack</button>
+                            <button type="button" class="fk-chip fk-pack-chip" data-pack="Family Combo" data-price-delta="400">Family Combo (+₹400)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chosen Selection Summary Box & Stock Status -->
+                <div class="fk-summary-bar">
+                    <div>
+                        <span style="color: #64748b;">Selected:</span>
+                        <strong id="activeSelectionSummary" style="color: #0f172a; margin-left: 0.35rem;">Loading configuration...</strong>
+                    </div>
+                    <div>
+                        <span th:if="${product.stockQuantity != null and product.stockQuantity >= 10}" class="badge badge-success" style="font-weight: 700;">
+                            🟢 In Stock
+                        </span>
+                        <span th:if="${product.stockQuantity != null and product.stockQuantity > 0 and product.stockQuantity < 10}" class="badge badge-warning" style="font-weight: 800; color: #9a3412; background: #ffedd5;">
+                            ⚠️ Hurry, Only <strong th:text="${product.stockQuantity}">3</strong> Left in Stock!
+                        </span>
+                        <span th:if="${product.stockQuantity == null or product.stockQuantity <= 0}" class="badge badge-danger" style="font-weight: 800;">
+                            🔴 Currently Out of Stock
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Overview & Specs -->
+                <div style="margin-bottom: 1.25rem;">
+                    <h4 style="font-weight: 700; margin-bottom: 0.4rem;">Product Overview</h4>
+                    <p style="color: var(--gray-700); line-height: 1.5; font-size: 0.9rem;" th:text="${product.description}">Comprehensive description text...</p>
+                </div>
+
+                <div th:if="${product.specification}" style="margin-bottom: 1.5rem; background: var(--gray-50); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--gray-200);">
+                    <h4 style="font-weight: 700; margin-bottom: 0.3rem; font-size: 0.88rem;">Technical Specifications</h4>
+                    <p style="font-size: 0.85rem; color: var(--gray-700); margin: 0;" th:text="${product.specification}">Tech specifications...</p>
+                </div>
+
+                <!-- Actions: Select Quantity and Buy / Add to Cart or Admin Actions -->
+                <div style="margin-top: auto; padding-top: 1.25rem; border-top: 1px solid var(--gray-200);">
+                    
+                    <!-- Admin Control Options (For Admin Role) -->
+                    <div th:if="${currentUser != null and currentUser.admin}" style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.25rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                            <span class="badge badge-primary" style="font-weight: 800;">🛡️ Administrator Controls</span>
+                            <span style="font-size: 0.85rem; color: var(--gray-600);">You have master moderation rights for this product.</span>
+                        </div>
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                            <a th:href="@{'/admin/products/' + ${product.productId} + '/edit'}" class="btn btn-secondary" style="padding: 0.65rem 1.25rem; font-weight: 700;">✏️ Edit Product Details</a>
+                            <form th:action="@{'/admin/products/' + ${product.productId} + '/delete'}" method="post" style="margin: 0;" onsubmit="return confirm('Permanently remove this product from the marketplace catalog?');">
+                                <button type="submit" class="btn btn-sm" style="background: #ef4444; color: white; border: none; padding: 0.65rem 1.25rem; font-weight: 700; border-radius: var(--radius-xs); height: 44px;">🗑️ Remove Product</button>
+                            </form>
+                            <a th:href="@{/admin/products}" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-weight: 700;">Catalog Overview</a>
+                        </div>
+                    </div>
+
+                    <!-- Merchant Inventory Link (For Merchant Role) -->
+                    <div th:if="${currentUser != null and currentUser.merchant}" style="margin-bottom: 1.25rem;">
+                        <a th:href="@{/merchant/products}" class="btn btn-secondary btn-block" style="padding: 0.75rem; font-weight: 700; color: #b45309; text-align: center;">🏪 Manage in Merchant Inventory Hub</a>
+                    </div>
+
+                    <!-- Shopper Add / Buy Now (Only for Customers / Guests) -->
+                    <div th:if="${currentUser == null or (!currentUser.admin and !currentUser.deliveryAgent and !currentUser.merchant)}" style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 1.25rem; flex-wrap: wrap;">
+                        
+                        <!-- Interactive Quantity Controller (Enabled if in stock) -->
+                        <div th:if="${product.stockQuantity != null and product.stockQuantity > 0}" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                            <label style="font-size: 0.85rem; font-weight: 700; color: var(--gray-700);">Quantity:</label>
+                            <div style="display: flex; align-items: center; border: 1.5px solid var(--gray-300); border-radius: var(--radius-sm); overflow: hidden; background: var(--white); box-shadow: 0 1px 3px rgba(0,0,0,0.05); height: 48px;">
+                                <button type="button" id="btnDetailMinus" onclick="changeDetailQty(-1)" style="border: none; background: var(--gray-50); padding: 0 1rem; font-weight: 800; cursor: pointer; color: var(--gray-700); font-size: 1.2rem; height: 100%; user-select: none;">−</button>
+                                <input type="number" id="detailQtyInput" value="1" min="1" th:max="${product.stockQuantity}" oninput="onDetailQtyInput(this.value)" onchange="onDetailQtyInput(this.value)" style="width: 55px; text-align: center; font-weight: 800; border: none; border-left: 1px solid var(--gray-200); border-right: 1px solid var(--gray-200); font-size: 1.05rem; height: 100%;" />
+                                <button type="button" id="btnDetailPlus" onclick="changeDetailQty(1)" style="border: none; background: var(--gray-50); padding: 0 1rem; font-weight: 800; cursor: pointer; color: var(--gray-700); font-size: 1.2rem; height: 100%; user-select: none;">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Form 1: Add to Cart -->
+                        <form th:action="@{/cart/add}" method="post" id="detailAddToCartForm" onsubmit="syncDetailFormQuantities()" style="flex: 1; min-width: 150px; margin: 0;">
+                            <input type="hidden" name="productId" th:value="${product.productId}">
+                            <input type="hidden" name="quantity" id="addCartQtyHidden" value="1">
+                            <input type="hidden" name="returnUrl" th:value="@{/products/{id}(id=${product.productId})}">
+                            <button type="submit" 
+                                    th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}"
+                                    class="btn btn-add-cart btn-block" 
+                                    style="padding: 0.85rem; font-size: 1rem; font-weight: 700; border-radius: var(--radius-sm); height: 48px; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                                <span th:if="${product.stockQuantity != null and product.stockQuantity > 0}">🛒 Add to Cart</span>
+                                <span th:unless="${product.stockQuantity != null and product.stockQuantity > 0}">Sold Out</span>
+                            </button>
+                        </form>
+
+                        <!-- Form 2: Instant Buy Now -->
+                        <form th:action="@{/cart/buy-now}" method="post" id="detailBuyNowForm" onsubmit="syncDetailFormQuantities()" style="flex: 1; min-width: 150px; margin: 0;">
+                            <input type="hidden" name="productId" th:value="${product.productId}">
+                            <input type="hidden" name="quantity" id="buyNowQtyHidden" value="1">
+                            <input type="hidden" name="variant" id="buyNowVariantHidden" value="">
+                            <input type="hidden" name="priceDelta" id="buyNowPriceDeltaHidden" value="0">
+                            <button type="submit" 
+                                    th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}"
+                                    class="btn btn-buy-now btn-block" 
+                                    style="padding: 0.85rem; font-size: 1rem; font-weight: 800; border-radius: var(--radius-sm); height: 48px; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                                <span th:if="${product.stockQuantity != null and product.stockQuantity > 0}">⚡ Buy Now (<span id="btnBuyNowQtyLabel">1</span>)</span>
+                                <span th:unless="${product.stockQuantity != null and product.stockQuantity > 0}">Currently Unavailable</span>
+                            </button>
+                        </form>
+
+                        <!-- Form 3: Add to Wishlist -->
+                        <form th:action="@{'/wishlist/add/' + ${product.productId}}" method="post" style="margin: 0;">
+                            <input type="hidden" name="returnUrl" th:value="@{'/products/' + ${product.productId}}">
+                            <button type="submit" 
+                                    class="btn btn-outline" 
+                                    style="border-color: #EF4444; color: #EF4444; font-weight: 700; height: 48px; padding: 0 1.25rem; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: var(--radius-sm);" 
+                                    title="Add to Wishlist">
+                                <span>❤️</span>
+                                <span>Wishlist</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--gray-200); font-size: 0.8rem; color: var(--gray-600);">
+                        <div style="display: flex; align-items: center; gap: 0.4rem;">
+                            <span>🚚</span>
+                            <span><strong>Free Delivery</strong> Across India</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.4rem;">
+                            <span>🛡️</span>
+                            <span><strong>100% Genuine</strong> Product</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.4rem;">
+                            <span>💳</span>
+                            <span><strong>Wallet & COD</strong> Accepted</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.4rem;">
+                            <span>🔄</span>
+                            <span><strong>7 Days</strong> Easy Return</span>
+                        </div>
+                    </div>
+
+                    <!-- Report Product Link -->
+                    <div style="margin-top: 1rem; text-align: right;">
+                        <button type="button" class="btn-report-trigger" 
+                                th:data-type="'PRODUCT'"
+                                th:data-id="${product.productId}"
+                                th:data-title="${product.productName}"
+                                style="background: none; border: none; color: #94a3b8; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                            <span>Report this product</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- End of Main Product Card Grid -->
+
+        <!-- ================= RATINGS & CUSTOMER REVIEWS SECTION (FULL-WIDTH BELOW PRODUCT) ================= -->
+        <div style="margin-top: 2.5rem; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow-sm); width: 100%; box-sizing: border-box;" id="reviewsSection">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--gray-200); padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.25rem 0;">Ratings & Customer Reviews</h2>
+                    <p style="margin: 0; color: var(--gray-500); font-size: 0.88rem;">Real verified feedback from customers who bought this product</p>
+                </div>
+                <a href="#writeReviewCard" style="background: #fff7ed; color: var(--primary); border: 1px solid #fed7aa; padding: 0.5rem 1.25rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem;">
+                    ★ Write a Review
+                </a>
+            </div>
+
+            <!-- Rating Breakdown Header -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; align-items: center; background: #f8fafc; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; box-sizing: border-box;">
+                <!-- Overall Score -->
+                <div style="text-align: center; padding: 0.5rem;">
+                    <div style="font-size: 3.25rem; font-weight: 900; color: var(--gray-900); line-height: 1;" th:text="${product.rating != null ? #numbers.formatDecimal(product.rating, 1, 1) : '5.0'}">5.0</div>
+                    <div style="color: #f59e0b; font-size: 1.3rem; margin: 0.4rem 0;">★★★★★</div>
+                    <div style="font-size: 0.9rem; color: var(--gray-500); font-weight: 600;" th:text="${reviews != null ? reviews.size() : 0} + ' Customer Ratings'">1 Customer Ratings</div>
+                </div>
+
+                <!-- 5-Star Distribution Bars -->
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%; box-sizing: border-box;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;">
+                        <span style="width: 45px; font-weight: 700; color: #475569;">5 ★</span>
+                        <div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                            <div style="width: 80%; height: 100%; background: #16a34a; border-radius: 4px;"></div>
+                        </div>
+                        <span style="width: 40px; text-align: right; color: #64748b; font-size: 0.8rem; font-weight: 600;">80%</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;">
+                        <span style="width: 45px; font-weight: 700; color: #475569;">4 ★</span>
+                        <div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                            <div style="width: 15%; height: 100%; background: #22c55e; border-radius: 4px;"></div>
+                        </div>
+                        <span style="width: 40px; text-align: right; color: #64748b; font-size: 0.8rem; font-weight: 600;">15%</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;">
+                        <span style="width: 45px; font-weight: 700; color: #475569;">3 ★</span>
+                        <div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                            <div style="width: 5%; height: 100%; background: #eab308; border-radius: 4px;"></div>
+                        </div>
+                        <span style="width: 40px; text-align: right; color: #64748b; font-size: 0.8rem; font-weight: 600;">5%</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;">
+                        <span style="width: 45px; font-weight: 700; color: #475569;">2 ★</span>
+                        <div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                            <div style="width: 0%; height: 100%; background: #f97316; border-radius: 4px;"></div>
+                        </div>
+                        <span style="width: 40px; text-align: right; color: #64748b; font-size: 0.8rem; font-weight: 600;">0%</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;">
+                        <span style="width: 45px; font-weight: 700; color: #475569;">1 ★</span>
+                        <div style="flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                            <div style="width: 0%; height: 100%; background: #ef4444; border-radius: 4px;"></div>
+                        </div>
+                        <span style="width: 40px; text-align: right; color: #64748b; font-size: 0.8rem; font-weight: 600;">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Reviews Feed -->
+            <div style="margin-bottom: 2.5rem;">
+                <div th:if="${reviews != null and !reviews.isEmpty()}" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                    <div th:each="rev : ${reviews}" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; background: #ffffff;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 240px;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                                    <span style="background: #16a34a; color: #ffffff; font-weight: 800; font-size: 0.8rem; padding: 0.15rem 0.45rem; border-radius: 4px;" th:text="${rev.rating} + ' ★'">5 ★</span>
+                                    <strong style="color: var(--gray-900); font-size: 0.95rem;" th:text="${rev.title}">Exceptional Quality!</strong>
+                                </div>
+                                <p style="margin: 0.4rem 0 0.6rem 0; color: #334155; font-size: 0.92rem; line-height: 1.5;" th:text="${rev.comment}">
+                                    The product arrived earlier than expected and surpassed all expectations. Built like a tank and very easy to configure!
+                                </p>
+                                <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.8rem; color: #64748b; flex-wrap: wrap;">
+                                    <strong style="color: #1e293b;" th:text="${rev.customerName}">Alice Johnson</strong>
+                                    <span th:if="${rev.isVerifiedPurchase}" style="color: #16a34a; font-weight: 700; display: inline-flex; align-items: center; gap: 0.2rem;">
+                                        ✓ Certified Buyer
+                                    </span>
+                                    <span>•</span>
+                                    <span th:text="${#temporals.format(rev.createdAt, 'dd MMM yyyy')}">29 Aug 2026</span>
+                                </div>
+                            </div>
+
+                            <!-- Report Review Button -->
+                            <button type="button" class="btn-report-trigger"
+                                    th:data-type="'REVIEW'"
+                                    th:data-id="${rev.reviewId}"
+                                    th:data-title="${rev.title}"
+                                    style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.75rem; display: flex; align-items: center; gap: 0.2rem;">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                                <span>Flag</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No Reviews Empty State -->
+                <div th:if="${reviews == null or reviews.isEmpty()}" style="text-align: center; padding: 2.5rem 1rem; color: #64748b; background: #fafbfc; border-radius: 12px; border: 1px dashed #cbd5e1;">
+                    <p style="margin: 0 0 0.5rem 0; font-weight: 700; color: var(--gray-800);">No customer reviews yet</p>
+                    <p style="margin: 0; font-size: 0.88rem;">Be the first customer to share your thoughts and help others decide!</p>
+                </div>
+            </div>
+
+            <!-- Write a Review Form Card -->
+            <div id="writeReviewCard" style="background: #fafbfc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 1.75rem; box-sizing: border-box;">
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.25rem 0;">Rate & Review This Product</h3>
+                <p style="color: var(--gray-500); font-size: 0.85rem; margin: 0 0 1.25rem 0;">Share your honest experience with ratings and written feedback.</p>
+
+                <form th:action="@{'/products/' + ${product.productId} + '/reviews'}" method="post">
+                    <!-- Rating Selector -->
+                    <div style="margin-bottom: 1.25rem;">
+                        <label style="display: block; font-weight: 700; font-size: 0.88rem; color: #334155; margin-bottom: 0.4rem;">Overall Rating *</label>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; background: #ffffff; border: 1.5px solid #cbd5e1; padding: 0.45rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.88rem; user-select: none;">
+                                <input type="radio" name="rating" value="5" checked required> 5 ★ Excellent
+                            </label>
+                            <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; background: #ffffff; border: 1.5px solid #cbd5e1; padding: 0.45rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.88rem; user-select: none;">
+                                <input type="radio" name="rating" value="4"> 4 ★ Good
+                            </label>
+                            <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; background: #ffffff; border: 1.5px solid #cbd5e1; padding: 0.45rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.88rem; user-select: none;">
+                                <input type="radio" name="rating" value="3"> 3 ★ Average
+                            </label>
+                            <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; background: #ffffff; border: 1.5px solid #cbd5e1; padding: 0.45rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.88rem; user-select: none;">
+                                <input type="radio" name="rating" value="2"> 2 ★ Poor
+                            </label>
+                            <label style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; background: #ffffff; border: 1.5px solid #cbd5e1; padding: 0.45rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.88rem; user-select: none;">
+                                <input type="radio" name="rating" value="1"> 1 ★ Terrible
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Review Headline -->
+                    <div style="margin-bottom: 1.25rem;">
+                        <label style="display: block; font-weight: 700; font-size: 0.88rem; color: #334155; margin-bottom: 0.4rem;">Review Title *</label>
+                        <input type="text" name="title" required placeholder="e.g. Great build quality, perfectly matched description"
+                               style="width: 100%; box-sizing: border-box; padding: 0.7rem 0.9rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit;">
+                    </div>
+
+                    <!-- Detailed Feedback -->
+                    <div style="margin-bottom: 1.25rem;">
+                        <label style="display: block; font-weight: 700; font-size: 0.88rem; color: #334155; margin-bottom: 0.4rem;">Detailed Comments *</label>
+                        <textarea name="comment" rows="3" required placeholder="Describe performance, features, pros and cons..."
+                                  style="width: 100%; box-sizing: border-box; padding: 0.7rem 0.9rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; resize: vertical;"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="padding: 0.75rem 1.8rem; font-weight: 800; border-radius: 8px;">
+                        Submit Customer Review &rarr;
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= REPORT CONTENT MODAL ================= -->
+        <div id="reportModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(3px);">
+            <div style="background: #ffffff; border-radius: 16px; width: 90%; max-width: 480px; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); box-sizing: border-box;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--gray-900);">Report Content</h3>
+                    <button type="button" id="btnCloseReportModal" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #94a3b8;">&times;</button>
+                </div>
+                <p style="margin: 0 0 1.25rem 0; font-size: 0.88rem; color: #64748b;">Help us keep EShoppingZone safe and trustworthy.</p>
+
+                <form th:action="@{/products/report}" method="post">
+                    <input type="hidden" name="reportType" id="modalReportType" value="PRODUCT">
+                    <input type="hidden" name="targetId" id="modalTargetId" value="">
+                    <input type="hidden" name="targetTitle" id="modalTargetTitle" value="">
+                    <input type="hidden" name="redirectProductId" th:value="${product.productId}">
+
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; font-weight: 700; font-size: 0.85rem; color: #334155; margin-bottom: 0.3rem;">Reason for Flagging *</label>
+                        <select name="reason" required style="width: 100%; box-sizing: border-box; padding: 0.65rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.9rem;">
+                            <option value="COUNTERFEIT">Counterfeit / Fake Product</option>
+                            <option value="MISLEADING">Misleading Description or Pricing</option>
+                            <option value="INAPPROPRIATE">Inappropriate or Offensive Review</option>
+                            <option value="SPAM">Spam or Irrelevant Information</option>
+                            <option value="OTHER">Other Policy Violation</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; font-weight: 700; font-size: 0.85rem; color: #334155; margin-bottom: 0.3rem;">Additional Notes</label>
+                        <textarea name="details" rows="3" placeholder="Provide any details to assist our moderation team..."
+                                  style="width: 100%; box-sizing: border-box; padding: 0.65rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.9rem; resize: vertical;"></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                        <button type="button" id="btnCancelReportModal" class="btn btn-outline" style="padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; background: #dc2626; border-color: #dc2626;">Submit Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        document.addEventListener('DOMContentLoaded', function() {
+            // Modal Elements
+            const reportModal = document.getElementById('reportModal');
+            const modalReportType = document.getElementById('modalReportType');
+            const modalTargetId = document.getElementById('modalTargetId');
+            const modalTargetTitle = document.getElementById('modalTargetTitle');
+            const btnCloseReportModal = document.getElementById('btnCloseReportModal');
+            const btnCancelReportModal = document.getElementById('btnCancelReportModal');
+
+            function openReportModal(type, targetId, title) {
+                if (modalReportType) modalReportType.value = type || 'PRODUCT';
+                if (modalTargetId) modalTargetId.value = targetId || '';
+                if (modalTargetTitle) modalTargetTitle.value = title || '';
+                if (reportModal) reportModal.style.display = 'flex';
+            }
+
+            function closeReportModal() {
+                if (reportModal) reportModal.style.display = 'none';
+            }
+
+            if (btnCloseReportModal) btnCloseReportModal.addEventListener('click', closeReportModal);
+            if (btnCancelReportModal) btnCancelReportModal.addEventListener('click', closeReportModal);
+
+            // Attach event listeners to all report trigger buttons
+            document.querySelectorAll('.btn-report-trigger').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.getAttribute('data-type');
+                    const id = this.getAttribute('data-id');
+                    const title = this.getAttribute('data-title');
+                    openReportModal(type, id, title);
+                });
+            });
+
+            // Base Price & Configurations
+            const basePrice = /*[[${product.price}]]*/ 0;
+            let currentPriceDelta = 0;
+            
+            let selectedRam = '8 GB';
+            let selectedRom = '128 GB';
+            let selectedColor = 'Midnight Blue';
+            let selectedSize = 'L';
+            let selectedApparelColor = 'Indigo Navy';
+            let selectedPack = 'Standard Pack';
+
+            const unitPriceSpan = document.getElementById('unitPriceDisplay');
+            const summarySpan = document.getElementById('activeSelectionSummary');
+            const buyNowVariantHidden = document.getElementById('buyNowVariantHidden');
+            const buyNowPriceDeltaHidden = document.getElementById('buyNowPriceDeltaHidden');
+
+            function syncConfiguration() {
+                const finalUnitPrice = parseFloat(basePrice) + parseFloat(currentPriceDelta);
+                if (unitPriceSpan) unitPriceSpan.textContent = finalUnitPrice.toFixed(2);
+
+                let summaryParts = [];
+                // Check what's active in UI
+                const ramActive = document.querySelector('.fk-ram-chip.active');
+                const romActive = document.querySelector('.fk-rom-chip.active');
+                const colorActive = document.querySelector('.fk-color-chip.active');
+                const sizeActive = document.querySelector('.fk-size-chip.active');
+                const apparelColorActive = document.querySelector('.fk-apparel-color-chip.active');
+                const packActive = document.querySelector('.fk-pack-chip.active');
+
+                if (ramActive && romActive && colorActive) {
+                    summaryParts.push(selectedRam + ' RAM');
+                    summaryParts.push(selectedRom + ' Storage');
+                    summaryParts.push(selectedColor);
+                } else if (sizeActive && apparelColorActive) {
+                    summaryParts.push('Size ' + selectedSize);
+                    summaryParts.push(selectedApparelColor);
+                } else if (packActive) {
+                    summaryParts.push(selectedPack);
+                }
+
+                const variantText = summaryParts.join(' | ');
+                if (summarySpan) summarySpan.textContent = variantText || 'Standard Configuration';
+                if (buyNowVariantHidden) buyNowVariantHidden.value = variantText;
+                if (buyNowPriceDeltaHidden) buyNowPriceDeltaHidden.value = currentPriceDelta;
+            }
+
+            // 1. RAM Chips
+            document.querySelectorAll('.fk-ram-chip').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.fk-ram-chip').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedRam = this.getAttribute('data-ram');
+                    syncConfiguration();
+                });
+            });
+
+            // 2. ROM / Storage Chips
+            document.querySelectorAll('.fk-rom-chip').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.fk-rom-chip').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedRom = this.getAttribute('data-rom');
+                    currentPriceDelta = parseFloat(this.getAttribute('data-price-delta')) || 0;
+                    syncConfiguration();
+                });
+            });
+
+            // 3. Mobile Color Chips
+            document.querySelectorAll('.fk-color-chip').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.fk-color-chip').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedColor = this.getAttribute('data-color');
+                    syncConfiguration();
+                });
+            });
+
+            // 4. Apparel Size Chips
+            document.querySelectorAll('.fk-size-chip').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.fk-size-chip').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedSize = this.getAttribute('data-size');
+                    syncConfiguration();
+                });
+            });
+
+            // 5. Apparel Color Chips
+            document.querySelectorAll('.fk-apparel-color-chip').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.fk-apparel-color-chip').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedApparelColor = this.getAttribute('data-color');
+                    syncConfiguration();
+                });
+            });
+
+            // 6. Pack Chips
+            document.querySelectorAll('.fk-pack-chip').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.fk-pack-chip').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    selectedPack = this.getAttribute('data-pack');
+                    currentPriceDelta = parseFloat(this.getAttribute('data-price-delta')) || 0;
+                    syncConfiguration();
+                });
+            });
+
+            // Initial Sync
+            syncConfiguration();
+        });
+        /*]]>*/
+
+        function syncDetailFormQuantities() {
+            const qtyInp = document.getElementById('detailQtyInput');
+            const addCartHidden = document.getElementById('addCartQtyHidden');
+            const buyNowHidden = document.getElementById('buyNowQtyHidden');
+            const buyLabel = document.getElementById('btnBuyNowQtyLabel');
+            if (!qtyInp) return;
+            let maxStock = parseInt(qtyInp.getAttribute('max')) || 99;
+            let n = parseInt(qtyInp.value) || 1;
+            if (n < 1) n = 1;
+            if (n > maxStock) n = maxStock;
+            qtyInp.value = n;
+            if (addCartHidden) addCartHidden.value = n;
+            if (buyNowHidden) buyNowHidden.value = n;
+            if (buyLabel) buyLabel.textContent = n;
+        }
+
+        function onDetailQtyInput(val) {
+            const qtyInp = document.getElementById('detailQtyInput');
+            const addCartHidden = document.getElementById('addCartQtyHidden');
+            const buyNowHidden = document.getElementById('buyNowQtyHidden');
+            const buyLabel = document.getElementById('btnBuyNowQtyLabel');
+            let maxStock = qtyInp ? (parseInt(qtyInp.getAttribute('max')) || 99) : 99;
+            let n = parseInt(val) || 1;
+            if (n < 1) n = 1;
+            if (n > maxStock) n = maxStock;
+            if (qtyInp) qtyInp.value = n;
+            if (addCartHidden) addCartHidden.value = n;
+            if (buyNowHidden) buyNowHidden.value = n;
+            if (buyLabel) buyLabel.textContent = n;
+        }
+
+        function changeDetailQty(delta) {
+            const qtyInp = document.getElementById('detailQtyInput');
+            let cur = qtyInp ? (parseInt(qtyInp.value) || 1) : 1;
+            onDetailQtyInput(cur + delta);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 3rem 1.5rem; max-width: 550px;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div style="background: var(--white); padding: 2.5rem 2rem; border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-md);">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h1 style="font-weight: 800; font-size: 1.75rem; color: var(--gray-900);">Create Your Account</h1>
+                <p style="color: var(--gray-600); font-size: 0.9rem; margin-top: 0.25rem;">Join EShoppingZone as a Customer, Merchant, or Delivery Partner</p>
+            </div>
+
+            <form th:action="@{/auth/register}" th:object="${registrationRequest}" method="post">
+                <div class="form-group">
+                    <label class="form-label">Select Account Role *</label>
+                    <select th:field="*{role}" class="form-control" style="font-weight: 600; padding: 0.7rem 0.85rem;">
+                        <option value="CUSTOMER">🛍️ Customer (Browse, Buy & Track Orders)</option>
+                        <option value="MERCHANT">🏪 Merchant (Sell Products & Manage Store)</option>
+                        <option value="DELIVERY_AGENT">🚚 Delivery Agent (Logistics & Order Delivery)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" th:field="*{fullName}" required class="form-control" placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    <input type="email" th:field="*{email}" required class="form-control" placeholder="john@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mobile Number (10 Digits) *</label>
+                    <input type="number" th:field="*{mobileNumber}" required class="form-control" placeholder="9876543210">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date" th:field="*{dateOfBirth}" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <select th:field="*{gender}" class="form-control">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password (min 8 characters, letter + digit) *</label>
+                    <input type="password" th:field="*{password}" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="At least 8 characters with a letter and a digit" class="form-control" placeholder="••••••••">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="padding: 0.85rem; font-size: 1rem; margin-top: 1rem;">
+                    Create Account &rarr;
+                </button>
+            </form>
+
+            <div style="text-align: center; margin: 1.25rem 0 0.75rem; font-size: 0.8rem; color: var(--gray-500);">OR</div>
+            <a th:href="@{/oauth2/authorization/google}"
+               style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; box-sizing: border-box; padding: 0.8rem 1rem; border: 1.5px solid #e2e8f0; border-radius: 12px; background: #fff; font-weight: 700; font-size: 0.95rem; color: var(--gray-900); text-decoration: none;">
+                <svg width="20" height="20" viewBox="0 0 48 48">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                <span>Sign up with Google</span>
+            </a>
+
+            <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--gray-600);">
+                Already have an account? <a th:href="@{/login}" style="font-weight: 700;">Sign In</a>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

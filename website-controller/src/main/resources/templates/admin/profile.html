@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Profile - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('profile')}"></div>
+
+        <div style="max-width: 700px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-sm); text-align: center;">
+            <div style="width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, #172033 0%, #1E293B 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; margin: 0 auto 1rem; border: 3px solid var(--primary-light); box-shadow: var(--shadow-md);">
+                🛡️
+            </div>
+
+            <h2 style="font-weight: 800; font-size: 1.4rem; color: var(--text-main); margin: 0;" th:text="${admin.fullName}">Chief Administrator</h2>
+            <div style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem;" th:text="${admin.email}">admin@eshoppingzone.com</div>
+            <span class="badge badge-primary" style="font-weight: 800; margin-top: 0.5rem;">ROLE_ADMIN</span>
+
+            <div style="background: var(--bg-page); border-radius: var(--radius-sm); padding: 1.25rem; margin-top: 1.5rem; text-align: left; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid var(--border-color);">
+                <div><strong>Admin Profile ID:</strong> <span th:text="'#' + ${admin.profileId}">#1</span></div>
+                <div><strong>Mobile:</strong> <span th:text="${admin.mobileNumber}">9876543216</span></div>
+                <div><strong>Privilege Level:</strong> Full Marketplace Governance &amp; Root Controls</div>
+                <div th:if="${admin.about != null}"><strong>About:</strong> <span th:text="${admin.about}">Bio</span></div>
+            </div>
+
+            <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; justify-content: center;">
+                <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Admin Dashboard</a>
+                <a th:href="@{/profile/edit}" class="btn btn-primary">Edit Profile Credentials</a>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

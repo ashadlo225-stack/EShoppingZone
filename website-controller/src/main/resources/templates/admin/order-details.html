@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Order #' + ${order.orderId} + ' - EShoppingZone Admin'">Order Details - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('orders')}"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+                <a th:href="@{/admin/orders}" style="font-size: 0.85rem; color: var(--primary); font-weight: 700;">&larr; Back to Orders Oversight</a>
+                <h2 style="font-weight: 800; font-size: 1.35rem; color: var(--gray-900); margin: 0.25rem 0 0 0;" th:text="'Order #' + ${order.orderId} + ' Management'">Order #1</h2>
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <span class="badge" 
+                      th:classappend="${order.orderStatus == 'DELIVERED' ? 'badge-success' : (order.orderStatus == 'CANCELLED' ? 'badge-danger' : 'badge-warning')}"
+                      style="font-size: 0.9rem; padding: 0.5rem 1rem;"
+                      th:text="${order.orderStatus}">CONFIRMED</span>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start;">
+            <!-- Order Items & Summary -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 800; font-size: 1.15rem; color: var(--gray-900); margin-bottom: 1.25rem;">Order Line Items</h3>
+
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div th:each="item : ${order.orderItems}" style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 800; color: var(--gray-900);" th:text="${item.productName != null ? item.productName : 'Product #' + item.productId}">Product Name</div>
+                                <div style="font-size: 0.8rem; color: var(--gray-500);" th:text="'Quantity: ' + ${item.quantity} + ' × ₹' + ${item.price}">Qty 1</div>
+                            </div>
+                            <div style="font-weight: 800; color: var(--primary); font-size: 1.05rem;" th:text="'₹' + ${#numbers.formatDecimal(item.totalPrice != null ? item.totalPrice : (item.quantity * item.price), 1, 2)}">₹499.00</div>
+                        </div>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--gray-200); margin-top: 1.25rem; padding-top: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-weight: 800; font-size: 1.1rem; color: var(--gray-900);">Total Order Amount</div>
+                        <div style="font-weight: 900; font-size: 1.4rem; color: var(--primary);" th:text="'₹' + ${#numbers.formatDecimal(order.amountPaid, 1, 2)}">₹499.00</div>
+                    </div>
+                </div>
+
+                <!-- Shipping Destination -->
+                <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 800; font-size: 1.15rem; color: var(--gray-900); margin-bottom: 0.75rem;">Shipping Address</h3>
+                    <p style="color: var(--gray-700); font-size: 0.9rem; line-height: 1.6; margin: 0;" th:text="${order.shippingAddress}">Address details...</p>
+                </div>
+            </div>
+
+            <!-- Admin Actions Sidebar -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                
+                <!-- Status Control -->
+                <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 800; font-size: 1.1rem; color: var(--gray-900); margin-bottom: 1rem;">Update Order State</h3>
+
+                    <form th:action="@{'/admin/orders/' + ${order.orderId} + '/status'}" method="post">
+                        <select name="status" style="width: 100%; padding: 0.65rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.9rem; background: var(--white); margin-bottom: 1rem;">
+                            <option value="CREATED" th:selected="${order.orderStatus == 'CREATED'}">CREATED</option>
+                            <option value="CONFIRMED" th:selected="${order.orderStatus == 'CONFIRMED'}">CONFIRMED</option>
+                            <option value="PROCESSING" th:selected="${order.orderStatus == 'PROCESSING'}">PROCESSING</option>
+                            <option value="SHIPPED" th:selected="${order.orderStatus == 'SHIPPED'}">SHIPPED</option>
+                            <option value="OUT_FOR_DELIVERY" th:selected="${order.orderStatus == 'OUT_FOR_DELIVERY'}">OUT_FOR_DELIVERY</option>
+                            <option value="DELIVERED" th:selected="${order.orderStatus == 'DELIVERED'}">DELIVERED</option>
+                            <option value="CANCELLED" th:selected="${order.orderStatus == 'CANCELLED'}">CANCELLED</option>
+                        </select>
+
+                        <button type="submit" class="btn btn-secondary btn-block" style="font-weight: 700; padding: 0.6rem;">Apply Status Change</button>
+                    </form>
+                </div>
+
+                <!-- Delivery Agent Assignment -->
+                <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 800; font-size: 1.1rem; color: var(--gray-900); margin-bottom: 1rem;">Assign Delivery Agent</h3>
+
+                    <form th:action="@{'/admin/orders/' + ${order.orderId} + '/assign-delivery'}" method="post">
+                        <select name="deliveryAgentId" style="width: 100%; padding: 0.65rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.9rem; background: var(--white); margin-bottom: 1rem;">
+                            <option value="">-- Choose Courier Agent --</option>
+                            <option th:each="agent : ${deliveryAgents}" th:value="${agent.profileId}" th:text="${agent.fullName + ' (' + agent.mobileNumber + ')'}" th:selected="${agent.profileId == order.deliveryAgentId}">Agent 1</option>
+                        </select>
+
+                        <button type="submit" class="btn btn-secondary btn-block" style="font-weight: 700; padding: 0.6rem;">Assign Logistics Driver</button>
+                    </form>
+                </div>
+
+                <!-- Controlled Wallet Refund -->
+                <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 800; font-size: 1.1rem; color: var(--gray-900); margin-bottom: 0.5rem;">Issue Controlled Refund</h3>
+                    <p style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 1rem;">Deposits full order amount back into customer digital wallet.</p>
+
+                    <form th:action="@{'/admin/orders/' + ${order.orderId} + '/refund'}" method="post" onsubmit="return confirm('Execute immediate wallet refund of full order amount?');">
+                        <button type="submit" class="btn btn-primary btn-block" style="font-weight: 700; padding: 0.6rem; background: #ef4444; border-color: #ef4444;">Process Full Wallet Refund</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

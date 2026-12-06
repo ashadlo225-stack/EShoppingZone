@@ -1,0 +1,66 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true          # not readable from JavaScript
+        same-site: lax           # not sent on cross-site POSTs
+        secure: ${SESSION_COOKIE_SECURE:false}   # set true once the site is served over HTTPS
+
+spring:
+  application:
+    name: website-controller
+  thymeleaf:
+    cache: false
+    mode: HTML
+    encoding: UTF-8
+  config:
+    # Local secrets come from a git-ignored .env in the working directory (see .env.example)
+    import: optional:file:./.env[.properties]
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:8080}
+  oauth:
+    # Leave blank to hide the provider behind a friendly "not configured" message.
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+    github:
+      client-id: ${GITHUB_CLIENT_ID:}
+      client-secret: ${GITHUB_CLIENT_SECRET:}
+    # Local development only: lets "Continue with GitHub" sign in a fake user when GitHub is not configured.
+    demo-mode: ${OAUTH_DEMO_MODE:false}
+
+services:
+  profile-service:
+    url: ${PROFILE_SERVICE_URL:http://localhost:8081}
+  product-service:
+    url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  cart-service:
+    url: ${CART_SERVICE_URL:http://localhost:8083}
+  order-service:
+    url: ${ORDER_SERVICE_URL:http://localhost:8084}
+  wallet-service:
+    url: ${WALLET_SERVICE_URL:http://localhost:8085}
+  notification-service:
+    url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+  review-service:
+    url: ${REVIEW_SERVICE_URL:http://localhost:8087}
+  coupon-service:
+    url: ${COUPON_SERVICE_URL:http://localhost:8088}
+  support-service:
+    url: ${SUPPORT_SERVICE_URL:http://localhost:8089}
+  wishlist-service:
+    url: ${WISHLIST_SERVICE_URL:http://localhost:8091}
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://${EUREKA_USERNAME:eureka}:${EUREKA_PASSWORD}@localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+

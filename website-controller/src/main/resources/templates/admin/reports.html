@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reported Content & Moderation - Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        :root {
+            --brand-orange: #FF6A00;
+            --brand-orange-hover: #E55A00;
+            --dark-navy: #111827;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-main-content {
+            flex: 1;
+            padding: 2.5rem;
+            max-width: 1200px;
+        }
+
+        .admin-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+        .admin-page-header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--dark-navy);
+            margin: 0 0 0.35rem 0;
+        }
+        .admin-page-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .reports-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .reports-table th {
+            background: #f8fafc;
+            padding: 1rem 1.25rem;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .reports-table td {
+            padding: 1.2rem 1.25rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+        .reports-table tr:hover {
+            background-color: #fafbfc;
+        }
+
+        .type-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .type-product {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        .type-review {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .status-pending {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status-resolved {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-dismissed {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-resolve {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.4rem 0.8rem;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-resolve:hover {
+            background: #15803d;
+        }
+
+        .btn-dismiss {
+            background: #64748b;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.4rem 0.8rem;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-dismiss:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="admin-layout">
+        <div th:replace="~{admin/sidebar :: sidebar('moderation')}"></div>
+
+        <main class="admin-main-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Page Header -->
+            <div class="admin-page-header">
+                <div>
+                    <h1>Reported Content & Moderation</h1>
+                    <p>Investigate reported products and user reviews, take corrective action, or dismiss benign flags.</p>
+                </div>
+                <div class="header-badge" style="background: #fee2e2; color: #991b1b; padding: 0.5rem 1rem; border-radius: 10px; font-weight: 800; border: 1px solid #fca5a5;">
+                    <span th:text="${reports != null ? reports.size() : 0} + ' Flagged Items'">0 Flagged Items</span>
+                </div>
+            </div>
+
+            <!-- Reports Table Card -->
+            <div class="reports-card">
+                <div class="table-responsive">
+                    <table class="reports-table" th:if="${reports != null and !reports.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th>Report ID</th>
+                                <th>Type & Target</th>
+                                <th>Reported By</th>
+                                <th>Reason & Details</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Moderation Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="rep : ${reports}">
+                                <td>
+                                    <strong style="color: var(--dark-navy);" th:text="'#REP-' + ${rep.reportId}">#REP-101</strong>
+                                    <br>
+                                    <small style="color: #64748b;" th:text="${#temporals.format(rep.createdAt, 'dd MMM yyyy, hh:mm a')}">29 Aug 2026</small>
+                                </td>
+                                <td>
+                                    <span th:if="${rep.reportType == 'PRODUCT'}" class="type-badge type-product">Product</span>
+                                    <span th:if="${rep.reportType == 'REVIEW'}" class="type-badge type-review">Review</span>
+                                    <div style="margin-top: 0.35rem; font-weight: 700; color: var(--dark-navy);" th:text="${rep.targetTitle != null ? rep.targetTitle : (rep.reportType + ' #' + rep.targetId)}">Wireless Headphones</div>
+                                </td>
+                                <td>
+                                    <span style="font-weight: 700; color: #1e293b;" th:text="${rep.reporterName}">John Doe</span>
+                                    <br>
+                                    <small style="color: #64748b;" th:text="'ID: #' + ${rep.reporterProfileId}">ID: #1</small>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 800; color: #b91c1c;" th:text="${rep.reason}">COUNTERFEIT</div>
+                                    <small style="color: #475569;" th:text="${rep.details != null ? rep.details : 'No additional notes provided'}">Product appears fake</small>
+                                </td>
+                                <td>
+                                    <span th:if="${rep.status == 'PENDING'}" class="status-badge status-pending">Pending Investigation</span>
+                                    <span th:if="${rep.status == 'RESOLVED'}" class="status-badge status-resolved">Resolved</span>
+                                    <span th:if="${rep.status == 'DISMISSED'}" class="status-badge status-dismissed">Dismissed</span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div th:if="${rep.status == 'PENDING'}" style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                        <!-- Resolve form -->
+                                        <form th:action="@{'/admin/reports/' + ${rep.reportId} + '/resolve'}" method="post" style="display:inline;">
+                                            <input type="hidden" name="status" value="RESOLVED">
+                                            <input type="hidden" name="adminNotes" value="Investigated and action taken.">
+                                            <button type="submit" class="btn-resolve" onclick="return confirm('Mark this reported item as resolved?')">
+                                                ✓ Resolve
+                                            </button>
+                                        </form>
+
+                                        <!-- Dismiss form -->
+                                        <form th:action="@{'/admin/reports/' + ${rep.reportId} + '/resolve'}" method="post" style="display:inline;">
+                                            <input type="hidden" name="status" value="DISMISSED">
+                                            <input type="hidden" name="adminNotes" value="Report reviewed and dismissed.">
+                                            <button type="submit" class="btn-dismiss" onclick="return confirm('Dismiss this report flag?')">
+                                                ✕ Dismiss
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div th:unless="${rep.status == 'PENDING'}">
+                                        <small style="color: #94a3b8; font-weight: 600;" th:text="'Status: ' + ${rep.status}">Status: RESOLVED</small>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Empty State -->
+                    <div style="text-align: center; padding: 4rem 2rem; color: #64748b;" th:if="${reports == null or reports.isEmpty()}">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                            <line x1="4" y1="22" x2="4" y2="15"></line>
+                        </svg>
+                        <h3 style="font-weight: 800; color: var(--dark-navy); margin: 0.5rem 0;">No Flagged Content</h3>
+                        <p style="margin: 0; font-size: 0.9rem;">Customer reports on products and reviews will appear here for moderation.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

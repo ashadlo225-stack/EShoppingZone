@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${currentUser != null and currentUser.deliveryAgent ? 'Delivery Portal - EShoppingZone' : (currentUser != null and currentUser.merchant ? 'Merchant Orders - EShoppingZone' : 'Order History - EShoppingZone')}">Orders - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* ── Tab Navigation ── */
+        .order-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid var(--gray-200);
+            margin-bottom: 1.75rem;
+        }
+        .order-tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.85rem 1.6rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--gray-500);
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            cursor: pointer;
+            transition: color 0.18s, border-color 0.18s;
+            white-space: nowrap;
+        }
+        .order-tab-btn:hover { color: var(--gray-800); }
+        .order-tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: var(--gray-200);
+            color: var(--gray-600);
+            transition: background 0.18s, color 0.18s;
+        }
+        .order-tab-btn.active .tab-badge {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ── Tab Sections ── */
+        .tab-section { display: none; animation: fadeTabIn 0.22s ease; }
+        .tab-section.visible { display: block; }
+        @keyframes fadeTabIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Section header strip ── */
+        .section-header-strip {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 1.2rem;
+            padding: 0.7rem 1rem;
+            border-radius: var(--radius-sm, 8px);
+            font-weight: 700;
+            font-size: 0.88rem;
+        }
+        .strip-current  { background: rgba(234,179,8,0.09);  color: #b45309; border-left: 4px solid #f59e0b; }
+        .strip-success  { background: rgba(16,185,129,0.09); color: #047857; border-left: 4px solid #10b981; }
+        .strip-empty {
+            text-align: center;
+            padding: 3.5rem 1.5rem;
+            background: var(--white);
+            border-radius: var(--radius);
+            border: 1.5px dashed var(--gray-200);
+        }
+        .strip-empty .empty-icon { font-size: 2.75rem; margin-bottom: 0.75rem; }
+        .strip-empty h3 { font-weight: 700; color: var(--gray-700); margin-bottom: 0.4rem; font-size: 1.05rem; }
+        .strip-empty p  { color: var(--gray-500); font-size: 0.88rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- ══════════════════════════════════════════
+             DELIVERY AGENT HEADER
+        ══════════════════════════════════════════ -->
+        <div th:if="${currentUser != null and currentUser.deliveryAgent}"
+             style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(5,150,105,0.08) 0%, rgba(2,132,199,0.08) 100%); padding: 1.75rem 2rem; border-radius: var(--radius); border: 1px solid rgba(5,150,105,0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--primary); color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 0.5rem;">
+                        🚚 Logistics Dispatch Portal
+                    </div>
+                    <h1 style="font-weight: 800; font-size: 1.75rem; color: var(--gray-900); margin: 0;">Delivery Executive Dashboard</h1>
+                    <p style="color: var(--gray-600); font-size: 0.9rem; margin-top: 0.25rem;">View assigned customer orders, verify destination addresses, and update real-time shipment milestones.</p>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <a th:href="@{/orders}" class="btn btn-secondary btn-sm">🔄 Refresh List</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             MERCHANT HEADER
+        ══════════════════════════════════════════ -->
+        <div th:if="${currentUser != null and currentUser.merchant}"
+             style="margin-bottom: 2rem; background: var(--white); padding: 1.5rem 2rem; border-radius: var(--radius); border: 1px solid var(--gray-200);">
+            <h1 style="font-weight: 800; font-size: 1.75rem; color: var(--gray-900);">Merchant Order Fulfillment</h1>
+            <p style="color: var(--gray-600); font-size: 0.9rem; margin-top: 0.25rem;">Oversee customer store purchases and coordinate dispatch stages.</p>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             CUSTOMER HEADER
+        ══════════════════════════════════════════ -->
+        <div th:unless="${currentUser != null and (currentUser.deliveryAgent or currentUser.merchant)}"
+             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="font-weight: 800; font-size: 1.75rem; color: var(--gray-900);">Your Orders</h1>
+                <p style="color: var(--gray-600); font-size: 0.9rem; margin-top: 0.25rem;">Track active shipments and view your completed purchases.</p>
+            </div>
+            <a th:href="@{/products}" class="btn btn-secondary btn-sm">+ Shop More</a>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             GLOBAL EMPTY STATE (no orders at all)
+        ══════════════════════════════════════════ -->
+        <div th:if="${orders == null or orders.isEmpty()}"
+             style="text-align: center; padding: 4rem 1.5rem; background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200);">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
+            <h2 style="font-weight: 700; color: var(--gray-800); margin-bottom: 0.5rem;">
+                <span th:if="${currentUser != null and currentUser.deliveryAgent}">No Deliveries Assigned</span>
+                <span th:unless="${currentUser != null and currentUser.deliveryAgent}">No Orders Placed Yet</span>
+            </h2>
+            <p style="color: var(--gray-600); margin-bottom: 1.5rem;">
+                <span th:if="${currentUser != null and currentUser.deliveryAgent}">There are currently no active orders in the dispatch queue.</span>
+                <span th:unless="${currentUser != null and currentUser.deliveryAgent}">You haven't completed any purchases with us so far.</span>
+            </p>
+            <a th:unless="${currentUser != null and currentUser.deliveryAgent}" th:href="@{/products}" class="btn btn-primary">Browse Products</a>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             DELIVERY AGENT / MERCHANT: single table
+        ══════════════════════════════════════════ -->
+        <div th:unless="${orders == null or orders.isEmpty()}"
+             th:if="${currentUser != null and (currentUser.deliveryAgent or currentUser.merchant)}">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Order Date</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Shipping Address</th>
+                            <th>Status &amp; Logistics Control</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ord : ${orders}">
+                            <td style="font-weight: 700;">#<span th:text="${ord.orderId}">1001</span></td>
+                            <td th:text="${#temporals.format(ord.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                            <td>
+                                <div style="font-weight: 700; color: var(--primary);">₹<span th:text="${ord.amountPaid}">0.00</span></div>
+                                <small style="color: var(--gray-500); font-size: 0.75rem;" th:text="${ord.paymentMode}">WALLET</small>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ord.paymentStatus == 'SUCCESS' ? 'badge-success' : (ord.paymentStatus == 'REFUNDED' ? 'badge-warning' : 'badge-secondary')}"
+                                      th:text="${ord.paymentStatus}">SUCCESS</span>
+                            </td>
+                            <td style="max-width: 240px; font-size: 0.85rem;">
+                                <div th:if="${ord.shippingAddress != null and !ord.shippingAddress.isBlank()}"
+                                     style="font-weight: 500; color: var(--gray-800); line-height: 1.3;"
+                                     th:text="${ord.shippingAddress}">Address</div>
+                                <div th:unless="${ord.shippingAddress != null and !ord.shippingAddress.isBlank()}"
+                                     style="color: var(--gray-400); font-style: italic;">Standard Customer Delivery Address</div>
+                            </td>
+                            <td>
+                                <div th:if="${ord.orderStatus == 'DELIVERED'}">
+                                    <span class="badge badge-success" style="padding: 0.35rem 0.65rem; font-weight: 700;">✅ DELIVERED</span>
+                                </div>
+                                <div th:if="${ord.orderStatus == 'CANCELLED'}">
+                                    <span class="badge badge-danger" style="padding: 0.35rem 0.65rem; font-weight: 700;">❌ CANCELLED</span>
+                                </div>
+                                <div th:if="${ord.orderStatus != 'DELIVERED' and ord.orderStatus != 'CANCELLED'}"
+                                     style="display: flex; flex-direction: column; gap: 0.4rem;">
+                                    <form th:action="@{/orders/{id}/status(id=${ord.orderId})}" method="post" style="display: flex; gap: 0.35rem; align-items: center;">
+                                        <input type="hidden" name="returnUrl" value="/orders">
+                                        <select name="status" class="form-control" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; font-weight: 700; width: auto; height: auto;">
+                                            <option value="CONFIRMED"      th:if="${ord.orderStatus == 'CREATED' or ord.orderStatus == 'CONFIRMED'}"      th:selected="${ord.orderStatus == 'CONFIRMED' or ord.orderStatus == 'CREATED'}">CONFIRMED</option>
+                                            <option value="PROCESSING"     th:if="${ord.orderStatus == 'CREATED' or ord.orderStatus == 'CONFIRMED' or ord.orderStatus == 'PROCESSING'}" th:selected="${ord.orderStatus == 'PROCESSING'}">PROCESSING</option>
+                                            <option value="SHIPPED"        th:if="${ord.orderStatus == 'CREATED' or ord.orderStatus == 'CONFIRMED' or ord.orderStatus == 'PROCESSING' or ord.orderStatus == 'SHIPPED'}" th:selected="${ord.orderStatus == 'SHIPPED'}">SHIPPED</option>
+                                            <option value="OUT_FOR_DELIVERY" th:if="${ord.orderStatus == 'CREATED' or ord.orderStatus == 'CONFIRMED' or ord.orderStatus == 'PROCESSING' or ord.orderStatus == 'SHIPPED' or ord.orderStatus == 'OUT_FOR_DELIVERY'}" th:selected="${ord.orderStatus == 'OUT_FOR_DELIVERY'}">OUT_FOR_DELIVERY</option>
+                                            <option value="DELIVERED"      th:selected="${ord.orderStatus == 'DELIVERED'}">DELIVERED</option>
+                                            <option value="CANCELLED"      th:selected="${ord.orderStatus == 'CANCELLED'}">CANCELLED</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.3rem 0.6rem; font-size: 0.75rem; font-weight: 700;">Update</button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.35rem; align-items: center;">
+                                    <a th:href="@{/orders/{id}(id=${ord.orderId})}" class="btn btn-secondary btn-sm" style="font-weight: 700; white-space: nowrap;">Track</a>
+                                    <a th:href="@{'/orders/' + ${ord.orderId} + '/invoice'}" target="_blank" class="btn btn-outline btn-sm" style="font-weight: 700; white-space: nowrap; font-size: 0.8rem; padding: 0.35rem 0.6rem;">📄 Invoice</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:replace="~{fragments/pagination :: pagination(${pagedOrders}, '/orders')}"></div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             CUSTOMER: TAB-BASED SPLIT VIEW
+        ══════════════════════════════════════════ -->
+        <div th:unless="${orders == null or orders.isEmpty() or (currentUser != null and (currentUser.deliveryAgent or currentUser.merchant))}">
+
+            <!-- Tab Navigation -->
+            <div class="order-tabs">
+                <button class="order-tab-btn active" id="tab-btn-current" onclick="switchTab('current')">
+                    🚚 Current Orders
+                    <span class="tab-badge" id="badge-current">0</span>
+                </button>
+                <button class="order-tab-btn" id="tab-btn-success" onclick="switchTab('success')">
+                    ✅ Successful Orders
+                    <span class="tab-badge" id="badge-success">0</span>
+                </button>
+            </div>
+
+            <!-- ── TAB: Current Orders ── -->
+            <div class="tab-section visible" id="tab-current">
+                <div class="section-header-strip strip-current">
+                    🕐 Active &amp; In-Progress — orders that are being processed, shipped, or on the way to you.
+                </div>
+
+                <!-- Current orders table -->
+                <div class="table-responsive" id="tbl-current-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Order Date</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Shipping Address</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-current">
+                            <tr th:each="ord : ${orders}"
+                                th:if="${ord.orderStatus != 'DELIVERED' and ord.orderStatus != 'CANCELLED' and ord.orderStatus != 'REFUNDED' and ord.orderStatus != 'RETURN_APPROVED'}"
+                                class="current-order-row">
+                                <td style="font-weight: 700;">#<span th:text="${ord.orderId}">1001</span></td>
+                                <td th:text="${#temporals.format(ord.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--primary);">₹<span th:text="${ord.amountPaid}">0.00</span></div>
+                                    <small style="color: var(--gray-500); font-size: 0.75rem;" th:text="${ord.paymentMode}">WALLET</small>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${ord.paymentStatus == 'SUCCESS' ? 'badge-success' : (ord.paymentStatus == 'REFUNDED' ? 'badge-warning' : 'badge-secondary')}"
+                                          th:text="${ord.paymentStatus}">SUCCESS</span>
+                                </td>
+                                <td style="max-width: 220px; font-size: 0.85rem;">
+                                    <div th:if="${ord.shippingAddress != null and !ord.shippingAddress.isBlank()}"
+                                         style="font-weight: 500; color: var(--gray-800); line-height: 1.3;"
+                                         th:text="${ord.shippingAddress}">Address</div>
+                                    <div th:unless="${ord.shippingAddress != null and !ord.shippingAddress.isBlank()}"
+                                         style="color: var(--gray-400); font-style: italic;">Standard Delivery Address</div>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${ord.orderStatus == 'OUT_FOR_DELIVERY' or ord.orderStatus == 'SHIPPED' ? 'badge-primary' : (ord.orderStatus == 'REFUND_REQUESTED' ? 'badge-warning' : 'badge-secondary')}"
+                                          th:text="${ord.orderStatus == 'REFUND_REQUESTED' ? 'RETURN REQUESTED' : ord.orderStatus}">CONFIRMED</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.35rem; align-items: center;">
+                                        <a th:href="@{/orders/{id}(id=${ord.orderId})}" class="btn btn-secondary btn-sm" style="font-weight: 700; white-space: nowrap;">Track</a>
+                                        <a th:href="@{'/orders/' + ${ord.orderId} + '/invoice'}" target="_blank" class="btn btn-outline btn-sm" style="font-weight: 700; white-space: nowrap; font-size: 0.8rem; padding: 0.35rem 0.6rem;">📄 Invoice</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty state for current tab -->
+                <div class="strip-empty" id="empty-current" style="display:none;">
+                    <div class="empty-icon">🎉</div>
+                    <h3>No Active Orders</h3>
+                    <p>All your orders have been delivered. Check the <strong>Successful Orders</strong> tab!</p>
+                </div>
+            </div>
+
+            <!-- ── TAB: Successful Orders ── -->
+            <div class="tab-section" id="tab-success">
+                <div class="section-header-strip strip-success">
+                    🎁 Completed &amp; Delivered — orders that have been successfully delivered to you.
+                </div>
+
+                <!-- Successful orders table -->
+                <div class="table-responsive" id="tbl-success-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Order Date</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Shipping Address</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-success">
+                            <tr th:each="ord : ${orders}"
+                                th:if="${ord.orderStatus == 'DELIVERED' or ord.orderStatus == 'REFUNDED' or ord.orderStatus == 'RETURN_APPROVED' or ord.orderStatus == 'CANCELLED'}"
+                                class="success-order-row">
+                                <td style="font-weight: 700;">#<span th:text="${ord.orderId}">1001</span></td>
+                                <td th:text="${#temporals.format(ord.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                                <td>
+                                    <div style="font-weight: 700; color: var(--primary);">₹<span th:text="${ord.amountPaid}">0.00</span></div>
+                                    <small style="color: var(--gray-500); font-size: 0.75rem;" th:text="${ord.paymentMode}">WALLET</small>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${ord.paymentStatus == 'SUCCESS' ? 'badge-success' : (ord.paymentStatus == 'REFUNDED' ? 'badge-warning' : 'badge-secondary')}"
+                                          th:text="${ord.paymentStatus}">SUCCESS</span>
+                                </td>
+                                <td style="max-width: 220px; font-size: 0.85rem;">
+                                    <div th:if="${ord.shippingAddress != null and !ord.shippingAddress.isBlank()}"
+                                         style="font-weight: 500; color: var(--gray-800); line-height: 1.3;"
+                                         th:text="${ord.shippingAddress}">Address</div>
+                                    <div th:unless="${ord.shippingAddress != null and !ord.shippingAddress.isBlank()}"
+                                         style="color: var(--gray-400); font-style: italic;">Standard Delivery Address</div>
+                                </td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${ord.orderStatus == 'DELIVERED' or ord.orderStatus == 'RETURN_APPROVED' ? 'badge-success' : (ord.orderStatus == 'CANCELLED' or ord.orderStatus == 'RETURN_REJECTED' ? 'badge-danger' : 'badge-warning')}"
+                                          th:text="${ord.orderStatus == 'RETURN_APPROVED' ? 'RETURN APPROVED' : (ord.orderStatus == 'RETURN_REJECTED' ? 'RETURN REJECTED' : ord.orderStatus)}">DELIVERED</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.35rem; align-items: center;">
+                                        <a th:href="@{/orders/{id}(id=${ord.orderId})}" class="btn btn-secondary btn-sm" style="font-weight: 700; white-space: nowrap;">View</a>
+                                        <a th:href="@{'/orders/' + ${ord.orderId} + '/invoice'}" target="_blank" class="btn btn-outline btn-sm" style="font-weight: 700; white-space: nowrap; font-size: 0.8rem; padding: 0.35rem 0.6rem;">📄 Invoice</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty state for success tab -->
+                <div class="strip-empty" id="empty-success" style="display:none;">
+                    <div class="empty-icon">📦</div>
+                    <h3>No Completed Orders Yet</h3>
+                    <p>Your delivered orders will appear here once they are completed.</p>
+                </div>
+            </div>
+
+            <!-- Pagination (shared) -->
+            <div th:replace="~{fragments/pagination :: pagination(${pagedOrders}, '/orders')}"></div>
+        </div>
+
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        /* ── Tab switching ── */
+        function switchTab(tab) {
+            ['current', 'success'].forEach(function(t) {
+                document.getElementById('tab-' + t).classList.toggle('visible', t === tab);
+                document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
+            });
+        }
+
+        /* ── Count rows & populate badges / show empty states ── */
+        (function initOrderTabs() {
+            var groups = ['current', 'success'];
+            groups.forEach(function(g) {
+                var rows  = document.querySelectorAll('.' + g + '-order-row');
+                var count = rows.length;
+
+                // badge
+                var badge = document.getElementById('badge-' + g);
+                if (badge) badge.textContent = count;
+
+                // empty state
+                var wrap  = document.getElementById('tbl-' + g + '-wrap');
+                var empty = document.getElementById('empty-' + g);
+                if (count === 0) {
+                    if (wrap)  wrap.style.display  = 'none';
+                    if (empty) empty.style.display = 'block';
+                } else {
+                    if (wrap)  wrap.style.display  = '';
+                    if (empty) empty.style.display = 'none';
+                }
+            });
+
+            // Auto-switch to success tab if no current orders
+            var currentCount = document.querySelectorAll('.current-order-row').length;
+            var successCount = document.querySelectorAll('.success-order-row').length;
+            if (currentCount === 0 && successCount > 0) {
+                switchTab('success');
+            }
+        })();
+    </script>
+</body>
+</html>

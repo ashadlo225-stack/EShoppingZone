@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Profile Details - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('merchants')}"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+                <a th:href="@{/admin/merchants}" style="font-size: 0.85rem; color: var(--primary); font-weight: 700;">&larr; Back to Merchants List</a>
+                <h2 style="font-weight: 800; font-size: 1.35rem; color: var(--gray-900); margin: 0.25rem 0 0 0;" th:text="${merchant.fullName}">Merchant Store</h2>
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem;">
+                <form th:if="${merchant.approvalStatus != 'APPROVED'}" th:action="@{'/admin/merchants/' + ${merchant.profileId} + '/approve'}" method="post">
+                    <button type="submit" class="btn btn-sm" style="background: #10b981; color: white; padding: 0.5rem 1rem;">Approve Merchant</button>
+                </form>
+                <form th:if="${merchant.approvalStatus != 'REJECTED'}" th:action="@{'/admin/merchants/' + ${merchant.profileId} + '/reject'}" method="post">
+                    <button type="submit" class="btn btn-sm" style="background: #ef4444; color: white; padding: 0.5rem 1rem;" onclick="return confirm('Reject this merchant?');">Reject Merchant</button>
+                </form>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; align-items: start;">
+            <!-- Profile Info Card -->
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; margin: 0 auto 0.75rem;">
+                        <span th:text="${merchant.fullName != null and !merchant.fullName.isBlank() ? #strings.toUpperCase(#strings.substring(merchant.fullName, 0, 1)) : 'M'}">M</span>
+                    </div>
+                    <h3 style="font-weight: 800; font-size: 1.2rem; color: var(--gray-900); margin: 0;" th:text="${merchant.fullName}">Merchant Store</h3>
+                    <div style="color: var(--gray-500); font-size: 0.85rem;" th:text="${merchant.email}">merchant@example.com</div>
+                    <span class="badge badge-warning" style="margin-top: 0.5rem;" th:text="${merchant.approvalStatus}">APPROVED</span>
+                </div>
+
+                <div style="background: var(--gray-50); border-radius: var(--radius-sm); padding: 1rem; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                    <div><strong>Merchant ID:</strong> <span th:text="'#' + ${merchant.profileId}">#1</span></div>
+                    <div><strong>Mobile:</strong> <span th:text="${merchant.mobileNumber}">9876543211</span></div>
+                    <div><strong>Account Status:</strong> <span th:text="${merchant.accountStatus}">ACTIVE</span></div>
+                    <div th:if="${merchant.about != null}"><strong>Store Bio:</strong> <span th:text="${merchant.about}">Bio</span></div>
+                </div>
+            </div>
+
+            <!-- Products Managed by this Merchant -->
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+                <h3 style="font-weight: 800; font-size: 1.15rem; color: var(--gray-900); margin-bottom: 1rem;">Merchant Catalog Listings</h3>
+
+                <div th:if="${products == null or products.isEmpty()}" style="text-align: center; padding: 2rem 1rem; color: var(--gray-500); font-size: 0.85rem;">
+                    No products submitted by this merchant yet.
+                </div>
+
+                <div th:if="${products != null and !products.isEmpty()}" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div th:each="p : ${products}" style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <img th:if="${p.image != null and !p.image.isEmpty()}" th:src="${p.image}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
+                            <div>
+                                <div style="font-weight: 800; color: var(--gray-900);" th:text="${p.productName}">Product Name</div>
+                                <div style="font-size: 0.8rem; color: var(--gray-500);" th:text="${p.category}">Category</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 800; color: var(--primary);" th:text="'₹' + ${#numbers.formatDecimal(p.price, 1, 2)}">₹499.00</div>
+                            <span class="badge badge-success" style="font-size: 0.75rem;" th:text="${p.status != null ? p.status : 'APPROVED'}">APPROVED</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

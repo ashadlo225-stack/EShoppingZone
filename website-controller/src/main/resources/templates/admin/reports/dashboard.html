@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Intelligence Dashboard - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .report-tile-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .report-tile-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+        .report-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 1.25rem;
+        }
+        .kpi-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.45rem 0;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 0.85rem;
+        }
+        .kpi-row:last-child {
+            border-bottom: none;
+        }
+        .kpi-label {
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+        .kpi-val {
+            font-weight: 800;
+            color: var(--gray-900);
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="max-width: 1320px; margin: 2rem auto; padding: 0 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('reports')}"></div>
+
+        <!-- Breadcrumb & Header -->
+        <div style="margin-bottom: 2rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--gray-500); margin-bottom: 0.5rem;">
+                <a th:href="@{/admin/dashboard}" style="color: var(--gray-500); text-decoration: none;">Admin</a>
+                <span>/</span>
+                <span style="color: var(--primary); font-weight: 700;">Reports & Analytics Center</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h1 style="font-weight: 900; font-size: 1.85rem; color: var(--gray-900); margin: 0;">Executive Reports Dashboard</h1>
+                    <p style="color: var(--gray-600); font-size: 0.95rem; margin: 0.25rem 0 0 0;">Unified operational metrics, financial summaries, fulfillment analytics & business intelligence.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Error Alert if microservice is down -->
+        <div th:if="${apiError}" style="background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius); padding: 1rem 1.25rem; color: #991b1b; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div>
+                <strong>Notice:</strong> Some upstream backend microservices encountered connection timeouts. Displaying available cached data without generating misleading figures.
+            </div>
+        </div>
+
+        <!-- 7 Report Tiles Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+
+            <!-- 1. Customer Reports -->
+            <div class="report-tile-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="report-icon-box" style="background: #e0f2fe; color: #0284c7;">
+                            👥
+                        </div>
+                        <span style="background: #f0fdf4; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #bbf7d0;">
+                            Audience
+                        </span>
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.35rem 0;">Customer Reports</h3>
+                    <p style="font-size: 0.85rem; color: var(--gray-500); margin: 0 0 1.25rem 0;">Customer account activity, order counts, lifetime spending, and retention analysis.</p>
+
+                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+                        <div class="kpi-row">
+                            <span class="kpi-label">Total Customers</span>
+                            <span class="kpi-val" th:text="${summary.totalCustomers}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Active Customers</span>
+                            <span class="kpi-val" style="color: #16a34a;" th:text="${summary.activeCustomers}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">New Accounts</span>
+                            <span class="kpi-val" style="color: #0284c7;" th:text="${summary.newCustomers}">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/admin/reports/customers}" class="btn btn-primary" style="width: 100%; text-align: center; font-weight: 700; font-size: 0.88rem; padding: 0.65rem;">
+                    View Customer Report &rarr;
+                </a>
+            </div>
+
+            <!-- 2. Merchant Reports -->
+            <div class="report-tile-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="report-icon-box" style="background: #fef3c7; color: #d97706;">
+                            🏪
+                        </div>
+                        <span style="background: #fffbeb; color: #92400e; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #fde68a;">
+                            Partners
+                        </span>
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.35rem 0;">Merchant Reports</h3>
+                    <p style="font-size: 0.85rem; color: var(--gray-500); margin: 0 0 1.25rem 0;">Merchant listings, product catalog distribution, vendor sales, and onboarding status.</p>
+
+                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+                        <div class="kpi-row">
+                            <span class="kpi-label">Total Merchants</span>
+                            <span class="kpi-val" th:text="${summary.totalMerchants}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Active Merchants</span>
+                            <span class="kpi-val" style="color: #16a34a;" th:text="${summary.activeMerchants}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Pending Approval</span>
+                            <span class="kpi-val" style="color: #d97706;" th:text="${summary.pendingMerchants}">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/admin/reports/merchants}" class="btn btn-primary" style="width: 100%; text-align: center; font-weight: 700; font-size: 0.88rem; padding: 0.65rem;">
+                    View Merchant Report &rarr;
+                </a>
+            </div>
+
+            <!-- 3. Product Reports -->
+            <div class="report-tile-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="report-icon-box" style="background: #f3e8ff; color: #9333ea;">
+                            📦
+                        </div>
+                        <span style="background: #faf5ff; color: #6b21a8; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #e9d5ff;">
+                            Catalog
+                        </span>
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.35rem 0;">Product Reports</h3>
+                    <p style="font-size: 0.85rem; color: var(--gray-500); margin: 0 0 1.25rem 0;">Inventory health, category breakdown, stock availability, and units sold metrics.</p>
+
+                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+                        <div class="kpi-row">
+                            <span class="kpi-label">Total Products</span>
+                            <span class="kpi-val" th:text="${summary.totalProducts}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Active / Live</span>
+                            <span class="kpi-val" style="color: #16a34a;" th:text="${summary.activeProducts}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Out of Stock</span>
+                            <span class="kpi-val" style="color: #dc2626;" th:text="${summary.outOfStockProducts}">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/admin/reports/products}" class="btn btn-primary" style="width: 100%; text-align: center; font-weight: 700; font-size: 0.88rem; padding: 0.65rem;">
+                    View Product Report &rarr;
+                </a>
+            </div>
+
+            <!-- 4. Sales Reports -->
+            <div class="report-tile-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="report-icon-box" style="background: #dcfce7; color: #16a34a;">
+                            💰
+                        </div>
+                        <span style="background: #f0fdf4; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #bbf7d0;">
+                            Revenue
+                        </span>
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.35rem 0;">Sales Reports</h3>
+                    <p style="font-size: 0.85rem; color: var(--gray-500); margin: 0 0 1.25rem 0;">Gross sales, discounts, net revenue, daily/weekly trends, and top performers.</p>
+
+                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+                        <div class="kpi-row">
+                            <span class="kpi-label">Total Sales</span>
+                            <span class="kpi-val" style="color: #16a34a;" th:text="'₹' + ${#numbers.formatDecimal(summary.totalSales, 1, 2)}">₹0.00</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Today's Sales</span>
+                            <span class="kpi-val" th:text="'₹' + ${#numbers.formatDecimal(summary.todaySales, 1, 2)}">₹0.00</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Monthly Sales</span>
+                            <span class="kpi-val" th:text="'₹' + ${#numbers.formatDecimal(summary.monthlySales, 1, 2)}">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/admin/reports/sales}" class="btn btn-primary" style="width: 100%; text-align: center; font-weight: 700; font-size: 0.88rem; padding: 0.65rem;">
+                    View Sales Report &rarr;
+                </a>
+            </div>
+
+            <!-- 5. Order Reports -->
+            <div class="report-tile-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="report-icon-box" style="background: #e0e7ff; color: #4f46e5;">
+                            📋
+                        </div>
+                        <span style="background: #eef2ff; color: #3730a3; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #c7d2fe;">
+                            Fulfillment
+                        </span>
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.35rem 0;">Order Reports</h3>
+                    <p style="font-size: 0.85rem; color: var(--gray-500); margin: 0 0 1.25rem 0;">Order volume, status pipelines, cancellation rates, and fulfillment times.</p>
+
+                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+                        <div class="kpi-row">
+                            <span class="kpi-label">Total Orders</span>
+                            <span class="kpi-val" th:text="${summary.totalOrders}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Active / Pending</span>
+                            <span class="kpi-val" style="color: #4f46e5;" th:text="${summary.pendingOrders}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Completed / Cancelled</span>
+                            <span class="kpi-val" th:text="${summary.completedOrders} + ' / ' + ${summary.cancelledOrders}">0 / 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/admin/reports/orders}" class="btn btn-primary" style="width: 100%; text-align: center; font-weight: 700; font-size: 0.88rem; padding: 0.65rem;">
+                    View Order Report &rarr;
+                </a>
+            </div>
+
+            <!-- 6. Delivery Reports -->
+            <div class="report-tile-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="report-icon-box" style="background: #ffedd5; color: #ea580c;">
+                            🚚
+                        </div>
+                        <span style="background: #fff7ed; color: #9a3412; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #fed7aa;">
+                            Logistics
+                        </span>
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.35rem 0;">Delivery Reports</h3>
+                    <p style="font-size: 0.85rem; color: var(--gray-500); margin: 0 0 1.25rem 0;">Courier agent assignments, transit tracking, pickup times, and delivery SLAs.</p>
+
+                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+                        <div class="kpi-row">
+                            <span class="kpi-label">Total Shipments</span>
+                            <span class="kpi-val" th:text="${summary.totalDeliveries}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">In Transit</span>
+                            <span class="kpi-val" style="color: #ea580c;" th:text="${summary.inTransitDeliveries}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Delivered Successfully</span>
+                            <span class="kpi-val" style="color: #16a34a;" th:text="${summary.deliveredDeliveries}">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/admin/reports/deliveries}" class="btn btn-primary" style="width: 100%; text-align: center; font-weight: 700; font-size: 0.88rem; padding: 0.65rem;">
+                    View Delivery Report &rarr;
+                </a>
+            </div>
+
+            <!-- 7. Payment Reports -->
+            <div class="report-tile-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="report-icon-box" style="background: #ccfbf1; color: #0d9488;">
+                            💳
+                        </div>
+                        <span style="background: #f0fdfa; color: #115e59; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #99f6e4;">
+                            Transactions
+                        </span>
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--gray-900); margin: 0 0 0.35rem 0;">Payment Reports</h3>
+                    <p style="font-size: 0.85rem; color: var(--gray-500); margin: 0 0 1.25rem 0;">Payment gateway reconciliations, wallet transactions, COD collection, and refunds.</p>
+
+                    <div style="background: var(--gray-50); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+                        <div class="kpi-row">
+                            <span class="kpi-label">Total Transactions</span>
+                            <span class="kpi-val" th:text="${summary.totalTransactions}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Successful</span>
+                            <span class="kpi-val" style="color: #16a34a;" th:text="${summary.successfulPayments}">0</span>
+                        </div>
+                        <div class="kpi-row">
+                            <span class="kpi-label">Refunded / Reversals</span>
+                            <span class="kpi-val" style="color: #0d9488;" th:text="${summary.refundedPayments}">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a th:href="@{/admin/reports/payments}" class="btn btn-primary" style="width: 100%; text-align: center; font-weight: 700; font-size: 0.88rem; padding: 0.65rem;">
+                    View Payment Report &rarr;
+                </a>
+            </div>
+
+        </div>
+    </main>
+</body>
+</html>

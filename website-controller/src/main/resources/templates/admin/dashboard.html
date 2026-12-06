@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Dashboard - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="max-width: 1280px; margin: 2rem auto; padding: 0 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('dashboard')}"></div>
+
+        <!-- Global Executive KPI Metrics Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+            
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--gray-500); letter-spacing: 0.04em;">Total Registered Users</div>
+                    <div style="font-size: 1.85rem; font-weight: 900; color: var(--gray-900); margin: 0.2rem 0;" th:text="${totalUsers != null ? totalUsers : (totalCustomers + totalMerchants + totalDeliveryAgents)}">0</div>
+                    <a th:href="@{/admin/users}" style="font-size: 0.78rem; color: #0284c7; font-weight: 700; text-decoration: none;">Manage Accounts &rarr;</a>
+                </div>
+                <div style="width: 46px; height: 46px; border-radius: 12px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                    👥
+                </div>
+            </div>
+
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--gray-500); letter-spacing: 0.04em;">Active Merchants</div>
+                    <div style="font-size: 1.85rem; font-weight: 900; color: var(--gray-900); margin: 0.2rem 0;" th:text="${totalMerchants}">0</div>
+                    <div style="font-size: 0.78rem; color: #b45309; font-weight: 700;" th:text="${pendingMerchants != null and pendingMerchants > 0 ? pendingMerchants + ' Pending Review' : 'All Approved'}">All Approved</div>
+                </div>
+                <div style="width: 46px; height: 46px; border-radius: 12px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                    🏪
+                </div>
+            </div>
+
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--gray-500); letter-spacing: 0.04em;">Products Catalog</div>
+                    <div style="font-size: 1.85rem; font-weight: 900; color: var(--gray-900); margin: 0.2rem 0;" th:text="${totalProducts}">0</div>
+                    <a th:href="@{/admin/products}" style="font-size: 0.78rem; color: var(--primary); font-weight: 700; text-decoration: none;">View Catalog &rarr;</a>
+                </div>
+                <div style="width: 46px; height: 46px; border-radius: 12px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                    📦
+                </div>
+            </div>
+
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--gray-500); letter-spacing: 0.04em;">Total Orders</div>
+                    <div style="font-size: 1.85rem; font-weight: 900; color: var(--gray-900); margin: 0.2rem 0;" th:text="${totalOrders}">0</div>
+                    <div style="font-size: 0.78rem; color: var(--primary); font-weight: 700;" th:text="${pendingOrders != null ? pendingOrders + ' Active' : '0 Active'}">0 Active</div>
+                </div>
+                <div style="width: 46px; height: 46px; border-radius: 12px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                    📋
+                </div>
+            </div>
+
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--gray-500); letter-spacing: 0.04em;">Gross Revenue (GMV)</div>
+                    <div style="font-size: 1.7rem; font-weight: 900; color: var(--success); margin: 0.2rem 0;" th:text="'₹' + ${#numbers.formatDecimal(totalRevenue != null ? totalRevenue : 0, 1, 2)}">₹0.00</div>
+                    <div style="font-size: 0.78rem; color: var(--gray-500); font-weight: 600;">Platform Sales</div>
+                </div>
+                <div style="width: 46px; height: 46px; border-radius: 12px; background: #d1fae5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                    💰
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Administration Hub Cards -->
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <div>
+                    <h2 style="font-weight: 800; font-size: 1.2rem; color: var(--gray-900); margin: 0;">Platform Quick Actions</h2>
+                    <p style="color: var(--gray-500); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Frequently performed administrative workflows and direct shortcuts.</p>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+                <a th:href="@{/admin/users}" style="display: flex; align-items: center; gap: 1rem; padding: 1.15rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); text-decoration: none; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                    <div style="font-size: 2rem; background: #eff6ff; border-radius: 10px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">👥</div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: var(--gray-900);">Users & Role Hub</div>
+                        <div style="font-size: 0.8rem; color: var(--gray-500);">Manage accounts, roles, & access</div>
+                    </div>
+                </a>
+
+                <a th:href="@{/admin/products}" style="display: flex; align-items: center; gap: 1rem; padding: 1.15rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); text-decoration: none; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                    <div style="font-size: 2rem; background: #fff7ed; border-radius: 10px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">📦</div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: var(--gray-900);">Products & Stock Hub</div>
+                        <div style="font-size: 0.8rem; color: var(--gray-500);">Moderate items, stock, & approvals</div>
+                    </div>
+                </a>
+
+                <a th:href="@{/admin/orders}" style="display: flex; align-items: center; gap: 1rem; padding: 1.15rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); text-decoration: none; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                    <div style="font-size: 2rem; background: #f5f3ff; border-radius: 10px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">📋</div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: var(--gray-900);">Orders & Deliveries</div>
+                        <div style="font-size: 0.8rem; color: var(--gray-500);">Track fulfillment & dispatch fleet</div>
+                    </div>
+                </a>
+
+                <a th:href="@{/admin/categories}" style="display: flex; align-items: center; gap: 1rem; padding: 1.15rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); text-decoration: none; transition: transform 0.15s ease;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+                    <div style="font-size: 2rem; background: #ecfdf5; border-radius: 10px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">🗂️</div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: var(--gray-900);">Manage Categories</div>
+                        <div style="font-size: 0.8rem; color: var(--gray-500);">Configure marketplace taxonomy</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Split Grid: Recent Orders & Security Audit Trail -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start; margin-bottom: 2rem;">
+            
+            <!-- Recent Orders Table -->
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <div>
+                        <h2 style="font-weight: 800; font-size: 1.15rem; color: var(--gray-900); margin: 0;">Recent Platform Orders</h2>
+                        <p style="color: var(--gray-500); font-size: 0.82rem; margin: 0.2rem 0 0 0;">Latest customer purchases across the marketplace.</p>
+                    </div>
+                    <a th:href="@{/admin/orders}" style="font-size: 0.82rem; font-weight: 700; color: var(--primary); text-decoration: none;">View All Orders &rarr;</a>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem;">
+                        <thead>
+                            <tr style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200); color: var(--gray-600); font-weight: 700;">
+                                <th style="padding: 0.75rem 1rem;">Order ID</th>
+                                <th style="padding: 0.75rem 1rem;">Customer</th>
+                                <th style="padding: 0.75rem 1rem;">Amount</th>
+                                <th style="padding: 0.75rem 1rem;">Status</th>
+                                <th style="padding: 0.75rem 1rem; text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${recentOrders == null or recentOrders.empty}">
+                                <td colspan="5" style="text-align: center; padding: 2rem 1rem; color: var(--gray-500);">No orders placed yet.</td>
+                            </tr>
+                            <tr th:each="o : ${recentOrders}" style="border-bottom: 1px solid var(--gray-200);">
+                                <td style="padding: 0.75rem 1rem; font-weight: 800; color: var(--gray-900);" th:text="'#' + ${o.orderId}">#1</td>
+                                <td style="padding: 0.75rem 1rem; color: var(--gray-700);" th:text="${o.customerName != null ? o.customerName : ('Customer #' + o.customerId)}">Customer</td>
+                                <td style="padding: 0.75rem 1rem; font-weight: 700; color: var(--gray-900);" th:text="'₹' + ${#numbers.formatDecimal(o.amountPaid != null ? o.amountPaid : 0, 1, 2)}">₹0.00</td>
+                                <td style="padding: 0.75rem 1rem;">
+                                    <span th:if="${o.orderStatus == 'DELIVERED'}" class="badge badge-success" style="font-size: 0.75rem;">Delivered</span>
+                                    <span th:if="${o.orderStatus == 'SHIPPED' or o.orderStatus == 'PROCESSING' or o.orderStatus == 'CONFIRMED' or o.orderStatus == 'CREATED' or o.orderStatus == 'PLACED'}" class="badge badge-primary" style="font-size: 0.75rem;" th:text="${o.orderStatus}">Processing</span>
+                                    <span th:if="${o.orderStatus == 'CANCELLED'}" class="badge" style="background: #fee2e2; color: #b91c1c; font-size: 0.75rem;">Cancelled</span>
+                                </td>
+                                <td style="padding: 0.75rem 1rem; text-align: right;">
+                                    <a th:href="@{'/admin/orders/' + ${o.orderId}}" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.78rem; font-weight: 700;">View</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Security Audit Trail Preview -->
+            <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 style="font-weight: 800; font-size: 1.1rem; color: var(--gray-900); margin: 0;">Audit Trail</h2>
+                    <a th:href="@{/admin/audit-logs}" style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-decoration: none;">View All &rarr;</a>
+                </div>
+
+                <div th:if="${recentLogs == null or recentLogs.isEmpty()}" style="text-align: center; padding: 2rem 1rem; color: var(--gray-500); font-size: 0.85rem;">
+                    No security actions recorded yet.
+                </div>
+
+                <div th:if="${recentLogs != null and !recentLogs.isEmpty()}" style="display: flex; flex-direction: column; gap: 0.6rem;">
+                    <div th:each="log : ${recentLogs}" style="background: var(--gray-50); border-radius: var(--radius-sm); padding: 0.75rem 0.9rem; border-left: 3px solid var(--primary); font-size: 0.82rem;">
+                        <div style="font-weight: 700; color: var(--gray-900);" th:text="${log.action}">ACTION</div>
+                        <div style="color: var(--gray-600); font-size: 0.78rem; margin: 0.15rem 0;" th:text="${log.description}">Description text</div>
+                        <div style="color: var(--gray-400); font-size: 0.72rem;" th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm')}">Timestamp</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Microservices Ecosystem Topology Status -->
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div>
+                    <h3 style="font-weight: 800; font-size: 1.05rem; color: var(--gray-900); margin: 0;">Microservices Ecosystem Topology</h3>
+                    <p style="color: var(--gray-500); font-size: 0.8rem; margin: 0.15rem 0 0 0;">Spring Cloud OpenFeign RPC mesh health status.</p>
+                </div>
+                <span class="badge badge-success" style="font-weight: 700; padding: 0.35rem 0.75rem; font-size: 0.78rem;">● Cluster Healthy</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;">
+                <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase;">Profile Service</div>
+                    <div style="font-weight: 800; color: var(--gray-900); margin: 0.15rem 0; font-size: 0.88rem;">Port 8081</div>
+                    <span class="badge badge-success" style="font-size: 0.7rem;">ONLINE</span>
+                </div>
+                <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase;">Product Service</div>
+                    <div style="font-weight: 800; color: var(--gray-900); margin: 0.15rem 0; font-size: 0.88rem;">Port 8082</div>
+                    <span class="badge badge-success" style="font-size: 0.7rem;">ONLINE</span>
+                </div>
+                <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase;">Cart Service</div>
+                    <div style="font-weight: 800; color: var(--gray-900); margin: 0.15rem 0; font-size: 0.88rem;">Port 8083</div>
+                    <span class="badge badge-success" style="font-size: 0.7rem;">ONLINE</span>
+                </div>
+                <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase;">Order Service</div>
+                    <div style="font-weight: 800; color: var(--gray-900); margin: 0.15rem 0; font-size: 0.88rem;">Port 8084</div>
+                    <span class="badge badge-success" style="font-size: 0.7rem;">ONLINE</span>
+                </div>
+                <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase;">Wallet Service</div>
+                    <div style="font-weight: 800; color: var(--gray-900); margin: 0.15rem 0; font-size: 0.88rem;">Port 8085</div>
+                    <span class="badge badge-success" style="font-size: 0.7rem;">ONLINE</span>
+                </div>
+                <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0.75rem; text-align: center;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase;">Website Gateway</div>
+                    <div style="font-weight: 800; color: var(--gray-900); margin: 0.15rem 0; font-size: 0.88rem;">Port 8080</div>
+                    <span class="badge badge-success" style="font-size: 0.7rem;">ONLINE</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

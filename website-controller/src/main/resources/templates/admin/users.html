@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User & Role Administration | EShoppingZone Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container" style="max-width: 1280px; margin: 2rem auto; padding: 0 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('users')}"></div>
+
+        <!-- Master Users Directory Header & Controls -->
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--gray-900); margin: 0;">User Accounts & Role Governance</h2>
+                    <p style="color: var(--gray-600); font-size: 0.88rem; margin: 0.25rem 0 0 0;">Manage customer, merchant, delivery agent, and administrator accounts and privileges.</p>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <span class="badge badge-secondary" style="font-size: 0.85rem; font-weight: 700; padding: 0.4rem 0.8rem;" th:text="${users.size()} + ' Total Accounts'">0 Accounts</span>
+                </div>
+            </div>
+
+            <!-- Role Filtering Tabs & Search Bar -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                    <a th:href="@{/admin/users(role='ALL', keyword=${keyword})}" 
+                       class="btn btn-sm" 
+                       th:style="${roleFilter == 'ALL' or roleFilter == null} ? 'background: var(--primary); color: white; font-weight: 700;' : 'background: var(--gray-100); color: var(--gray-700); font-weight: 600;'">All Users</a>
+                    <a th:href="@{/admin/users(role='CUSTOMER', keyword=${keyword})}" 
+                       class="btn btn-sm" 
+                       th:style="${roleFilter == 'CUSTOMER'} ? 'background: var(--primary); color: white; font-weight: 700;' : 'background: var(--gray-100); color: var(--gray-700); font-weight: 600;'">👤 Customers</a>
+                    <a th:href="@{/admin/users(role='MERCHANT', keyword=${keyword})}" 
+                       class="btn btn-sm" 
+                       th:style="${roleFilter == 'MERCHANT'} ? 'background: var(--primary); color: white; font-weight: 700;' : 'background: var(--gray-100); color: var(--gray-700); font-weight: 600;'">🏪 Merchants</a>
+                    <a th:href="@{/admin/users(role='DELIVERY_AGENT', keyword=${keyword})}" 
+                       class="btn btn-sm" 
+                       th:style="${roleFilter == 'DELIVERY_AGENT'} ? 'background: var(--primary); color: white; font-weight: 700;' : 'background: var(--gray-100); color: var(--gray-700); font-weight: 600;'">🚚 Delivery Fleet</a>
+                    <a th:href="@{/admin/users(role='ADMIN', keyword=${keyword})}" 
+                       class="btn btn-sm" 
+                       th:style="${roleFilter == 'ADMIN'} ? 'background: var(--primary); color: white; font-weight: 700;' : 'background: var(--gray-100); color: var(--gray-700); font-weight: 600;'">🛡️ Admins</a>
+                </div>
+
+                <form th:action="@{/admin/users}" method="get" style="display: flex; gap: 0.5rem; margin: 0; min-width: 280px;">
+                    <input type="hidden" name="role" th:value="${roleFilter}">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Search name, email, phone..." 
+                           style="flex: 1; padding: 0.45rem 0.85rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.85rem;">
+                    <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.45rem 1rem; font-weight: 700;">Search</button>
+                    <a th:if="${keyword != null and !keyword.isBlank()}" th:href="@{/admin/users(role=${roleFilter})}" class="btn btn-secondary btn-sm">Clear</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm);">
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="background: var(--gray-50); border-bottom: 1.5px solid var(--gray-200); color: var(--gray-700); font-weight: 700;">
+                            <th style="padding: 1rem 1.25rem;">User ID</th>
+                            <th style="padding: 1rem 1.25rem;">Full Name</th>
+                            <th style="padding: 1rem 1.25rem;">Email Address</th>
+                            <th style="padding: 1rem 1.25rem;">Mobile</th>
+                            <th style="padding: 1rem 1.25rem;">Current Role</th>
+                            <th style="padding: 1rem 1.25rem;">Status</th>
+                            <th style="padding: 1rem 1.25rem; text-align: right;">Privilege & Account Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${users.empty}">
+                            <td colspan="7" style="text-align: center; padding: 3rem 1rem; color: var(--gray-500);">
+                                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">👥</div>
+                                <div style="font-weight: 700; font-size: 1.1rem; color: var(--gray-800);">No user accounts found</div>
+                                <div style="font-size: 0.85rem;">Try adjusting your search criteria or role filters.</div>
+                            </td>
+                        </tr>
+                        <tr th:each="u : ${users}" style="border-bottom: 1px solid var(--gray-200); transition: background 0.15s ease;" onmouseover="this.style.background='var(--gray-50)'" onmouseout="this.style.background='var(--white)'">
+                            <td style="padding: 1rem 1.25rem; font-weight: 800; color: var(--gray-900);" th:text="'#' + ${u.profileId}">#1</td>
+                            <td style="padding: 1rem 1.25rem; font-weight: 700; color: var(--gray-900);" th:text="${u.fullName}">User Name</td>
+                            <td style="padding: 1rem 1.25rem; color: var(--gray-700);" th:text="${u.email}">user@example.com</td>
+                            <td style="padding: 1rem 1.25rem; color: var(--gray-600);" th:text="${u.mobileNumber != null ? u.mobileNumber : '—'}">9876543210</td>
+                            <td style="padding: 1rem 1.25rem;">
+                                <span th:if="${u.role == 'ADMIN'}" class="badge badge-primary" style="font-weight: 800; background: #6366f1;">🛡️ ADMIN</span>
+                                <span th:if="${u.role == 'MERCHANT'}" class="badge badge-secondary" style="font-weight: 800; background: #f59e0b; color: white;">🏪 MERCHANT</span>
+                                <span th:if="${u.role == 'DELIVERY_AGENT'}" class="badge badge-secondary" style="font-weight: 800; background: #3b82f6; color: white;">🚚 DELIVERY</span>
+                                <span th:if="${u.role == 'CUSTOMER' or u.role == null}" class="badge badge-secondary" style="font-weight: 800;">👤 CUSTOMER</span>
+                            </td>
+                            <td style="padding: 1rem 1.25rem;">
+                                <span th:if="${u.accountStatus == 'ACTIVE' or u.accountStatus == null}" class="badge" style="background: #dcfce7; color: #15803d; font-weight: 700;">● Active</span>
+                                <span th:if="${u.accountStatus == 'BLOCKED'}" class="badge" style="background: #fee2e2; color: #b91c1c; font-weight: 700;">● Blocked</span>
+                                <span th:if="${u.accountStatus == 'INACTIVE'}" class="badge" style="background: #f1f5f9; color: #64748b; font-weight: 700;">● Inactive</span>
+                            </td>
+                            <td style="padding: 1rem 1.25rem; text-align: right;">
+                                <div style="display: inline-flex; gap: 0.5rem; align-items: center; justify-content: flex-end;">
+                                    
+                                    <!-- Role Change Form -->
+                                    <form th:action="@{'/admin/users/' + ${u.profileId} + '/role'}" method="post" style="display: inline-flex; gap: 0.25rem; margin: 0;">
+                                        <select name="role" style="padding: 0.35rem 0.5rem; border: 1px solid var(--gray-300); border-radius: var(--radius-xs); font-size: 0.8rem; font-weight: 600; background: white;">
+                                            <option value="CUSTOMER" th:selected="${u.role == 'CUSTOMER'}">Customer</option>
+                                            <option value="MERCHANT" th:selected="${u.role == 'MERCHANT'}">Merchant</option>
+                                            <option value="DELIVERY_AGENT" th:selected="${u.role == 'DELIVERY_AGENT'}">Delivery Agent</option>
+                                            <option value="ADMIN" th:selected="${u.role == 'ADMIN'}">Admin</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline" style="padding: 0.35rem 0.6rem; font-size: 0.78rem; font-weight: 700;" title="Change User Role">Assign</button>
+                                    </form>
+
+                                    <!-- Status Toggle Form (Active / Blocked) -->
+                                    <form th:if="${u.accountStatus != 'BLOCKED'}" th:action="@{'/admin/users/' + ${u.profileId} + '/status'}" method="post" style="display: inline; margin: 0;" onsubmit="return confirm('Block this user from accessing the platform?');">
+                                        <input type="hidden" name="status" value="BLOCKED">
+                                        <button type="submit" class="btn btn-sm" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; border-radius: var(--radius-xs);">Block</button>
+                                    </form>
+                                    <form th:if="${u.accountStatus == 'BLOCKED'}" th:action="@{'/admin/users/' + ${u.profileId} + '/status'}" method="post" style="display: inline; margin: 0;">
+                                        <input type="hidden" name="status" value="ACTIVE">
+                                        <button type="submit" class="btn btn-sm" style="background: #dcfce7; color: #15803d; border: 1px solid #86efac; padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 700; border-radius: var(--radius-xs);">Unblock</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Admin Users Pagination -->
+            <div th:replace="~{fragments/pagination :: pagination(${pagedUsers}, '/admin/users')}"></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

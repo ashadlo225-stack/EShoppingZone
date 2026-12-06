@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- Reusable ProductCard Component Fragment -->
+    <div th:fragment="productCard(product, mode)" class="product-card" th:id="${'product-card-' + product.productId}">
+        <!-- 1. Fixed Image Area with Floating Wishlist Button -->
+        <div class="product-card-img-box">
+            <a th:href="@{/products/{id}(id=${product.productId})}" class="product-card-img-link" th:title="${product.productName}">
+                <img th:if="${product.image != null and !#strings.isEmpty(product.image)}" 
+                     th:src="${product.image}" 
+                     th:alt="${product.productName}" 
+                     class="product-card-img" 
+                     loading="lazy" />
+                <div th:if="${product.image == null or #strings.isEmpty(product.image)}" class="product-card-no-img">
+                    <span>📦</span>
+                </div>
+            </a>
+
+            <!-- Wishlist Button (Mode-aware: Add in 'products' mode / Remove in 'wishlist' mode) -->
+            <th:block th:if="${mode == 'wishlist'}">
+                <form th:action="@{'/wishlist/remove/' + ${product.productId}}" method="post" class="product-card-wishlist-form">
+                    <input type="hidden" name="returnUrl" value="/wishlist">
+                    <button type="submit" class="wishlist-float-btn active" title="Remove from Wishlist" aria-label="Remove from Wishlist">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#EF4444" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </form>
+            </th:block>
+            <th:block th:unless="${mode == 'wishlist'}">
+                <form th:action="@{'/wishlist/add/' + ${product.productId}}" method="post" class="product-card-wishlist-form">
+                    <input type="hidden" name="returnUrl" value="/products">
+                    <button type="submit" class="wishlist-float-btn" title="Add to Wishlist" aria-label="Add to Wishlist">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                </form>
+            </th:block>
+        </div>
+
+        <!-- 2. Structured Card Body with Strict Vertical Alignment -->
+        <div class="product-card-body">
+            <!-- Category & Brand Row -->
+            <div class="product-card-cat-brand">
+                <span class="product-card-cat" th:text="${product.category != null ? product.category : 'General'}">Category</span>
+                <span class="product-card-brand" th:text="${product.manufacturer != null ? product.manufacturer : 'EShopping'}">Brand</span>
+            </div>
+
+            <!-- Product Title (Clamped to exactly 2 lines) -->
+            <h3 class="product-card-title">
+                <a th:href="@{/products/{id}(id=${product.productId})}" th:text="${product.productName}">Product Title</a>
+            </h3>
+
+            <!-- Product Description (Clamped to exactly 3 lines) -->
+            <p class="product-card-desc" th:text="${product.description != null and !#strings.isEmpty(product.description) ? product.description : 'High-quality authentic product with reliable marketplace warranty and fast express delivery.'}">
+                Product description details...
+            </p>
+
+            <!-- 3. Bottom Aligned Section (Rating, Price, Stock, Quantity, Actions) -->
+            <div class="product-card-bottom">
+                <!-- Rating & Price Row -->
+                <div class="product-card-rating-price">
+                    <div class="product-card-rating">
+                        <span class="star-icon">★</span>
+                        <span class="rating-num" th:text="${product.rating != null ? product.rating : '4.5'}">4.5</span>
+                    </div>
+                    <div class="product-card-price">
+                        <span>₹</span><span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">999.00</span>
+                    </div>
+                </div>
+
+                <!-- Stock Status Indicator -->
+                <div class="product-card-stock">
+                    <span th:if="${product.stockQuantity != null and product.stockQuantity >= 10}" class="stock-status-tag in-stock">
+                        <span class="stock-dot green"></span> In Stock
+                    </span>
+                    <span th:if="${product.stockQuantity != null and product.stockQuantity > 0 and product.stockQuantity < 10}" class="stock-status-tag low-stock">
+                        <span class="stock-dot amber"></span> Low Stock (Only <strong th:text="${product.stockQuantity}">3</strong> Left)
+                    </span>
+                    <span th:if="${product.stockQuantity == null or product.stockQuantity <= 0}" class="stock-status-tag out-of-stock">
+                        <span class="stock-dot red"></span> Out of Stock
+                    </span>
+                </div>
+
+                <!-- Shopper Interactive Actions (Only for Customers / Guests) -->
+                <th:block th:if="${currentUser == null or (!currentUser.admin and !currentUser.deliveryAgent and !currentUser.merchant)}">
+                    <!-- Quantity Stepper -->
+                    <div class="product-card-qty-row">
+                        <div th:if="${product.stockQuantity != null and product.stockQuantity > 0}" class="card-qty-box">
+                            <span class="qty-label">Qty:</span>
+                            <div class="qty-stepper-wrap">
+                                <button type="button" 
+                                        th:onclick="|updateCardQty(${product.productId}, -1)|" 
+                                        class="card-qty-btn" 
+                                        title="Decrease quantity">−</button>
+                                <input type="text" 
+                                       inputmode="numeric"
+                                       th:id="${'card-qty-' + product.productId}" 
+                                       value="1" 
+                                       th:data-max="${product.stockQuantity}"
+                                       th:oninput="|setCardQty(${product.productId}, this.value)|"
+                                       th:onchange="|setCardQty(${product.productId}, this.value)|"
+                                       class="card-qty-display-inp" 
+                                       aria-label="Product quantity" />
+                                <button type="button" 
+                                        th:onclick="|updateCardQty(${product.productId}, 1)|" 
+                                        class="card-qty-btn" 
+                                        title="Increase quantity">+</button>
+                            </div>
+                        </div>
+                        <div th:unless="${product.stockQuantity != null and product.stockQuantity > 0}" class="card-qty-box disabled">
+                            <span class="qty-unavailable-text">Item Currently Sold Out</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons: Add to Cart / Buy Now -->
+                    <div class="product-card-actions">
+                        <form th:action="@{/cart/add}" method="post" th:onsubmit="|syncCardQty(${product.productId})|" class="product-card-action-form">
+                            <input type="hidden" name="productId" th:value="${product.productId}">
+                            <input type="hidden" name="quantity" th:id="${'card-add-qty-' + product.productId}" value="1">
+                            <input type="hidden" name="returnUrl" th:value="${mode == 'wishlist' ? '/wishlist' : '/products'}">
+                            <button type="submit" 
+                                    th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}"
+                                    class="btn-card-add-cart" 
+                                    title="Add to Cart">
+                                <span>🛒</span>
+                                <span th:if="${mode == 'wishlist'}">Move to Cart</span>
+                                <span th:unless="${mode == 'wishlist'}">Add to Cart</span>
+                            </button>
+                        </form>
+                        <form th:action="@{/cart/buy-now}" method="post" th:onsubmit="|syncCardQty(${product.productId})|" class="product-card-action-form">
+                            <input type="hidden" name="productId" th:value="${product.productId}">
+                            <input type="hidden" name="quantity" th:id="${'card-buy-qty-' + product.productId}" value="1">
+                            <button type="submit" 
+                                    th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}"
+                                    class="btn-card-buy-now" 
+                                    title="Buy Now Instantly">
+                                <span>⚡</span>
+                                <span>Buy Now</span>
+                            </button>
+                        </form>
+                    </div>
+                </th:block>
+
+                <!-- Admin Actions (Only for Admin) -->
+                <div th:if="${currentUser != null and currentUser.admin}" class="product-card-admin-actions">
+                    <a th:href="@{'/admin/products/' + ${product.productId} + '/edit'}" class="btn btn-secondary btn-sm" style="flex: 1; text-align: center; font-weight: 700;">✏️ Edit</a>
+                    <form th:action="@{'/admin/products/' + ${product.productId} + '/delete'}" method="post" style="flex: 1; margin: 0;" onsubmit="return confirm('Permanently remove this product from marketplace?');">
+                        <button type="submit" class="btn btn-sm btn-block" style="background: #ef4444; color: white; border: none; font-weight: 700;">Remove</button>
+                    </form>
+                </div>
+
+                <!-- Merchant Actions (Only for Merchant) -->
+                <div th:if="${currentUser != null and currentUser.merchant}" class="product-card-admin-actions">
+                    <a th:href="@{/merchant/products}" class="btn btn-secondary btn-sm btn-block" style="text-align: center; font-weight: 700; color: #b45309;">🏪 Manage Inventory</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

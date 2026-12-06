@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Pickup Task #' + ${order.orderId} + ' - Delivery Portal | EShoppingZone'">Pickup Details - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --app-bg: #F8F9FB;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --primary-blue: #FF6B00;
+            --primary-blue-hover: #E05E00;
+            --text-main: #172033;
+            --text-muted: #64748B;
+            --border-color: #E5E7EB;
+            --radius-md: 12px;
+            --radius-lg: 14px;
+            --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--app-bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* SIDEBAR */
+        .portal-sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem 1.15rem;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-main);
+            padding: 0.25rem 0.5rem 1.5rem 0.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 1.25rem;
+        }
+
+        .brand-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #fff7ed;
+            border: 1px solid #ffedd5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-text-wrap h2 {
+            font-size: 1.05rem;
+            font-weight: 900;
+            margin: 0;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        .brand-text-wrap span {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #475569;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-link:hover {
+            background: #f1f5f9;
+            color: var(--primary-blue);
+        }
+
+        .nav-item-link.active {
+            background: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+        }
+
+        .nav-item-link.active svg {
+            stroke: #ffffff;
+        }
+
+        .sidebar-footer-widget {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .status-indicator-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #10b981;
+            margin-bottom: 0.65rem;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+        }
+
+        /* MAIN WRAPPER & TOPBAR */
+        .portal-main-wrapper {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .portal-topbar {
+            height: 72px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .topbar-page-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .notif-bell-btn {
+            position: relative;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #475569;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .notif-count-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.68rem;
+            font-weight: 800;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+        }
+
+        .agent-top-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-main);
+            padding: 0.35rem 0.65rem;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+
+        .top-avatar-img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #0284c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .portal-content-body {
+            padding: 2rem;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .details-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* 5-Step Stepper */
+        .stepper-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .stepper-container::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+
+        .stepper-step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .step-bubble {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .step-bubble.completed {
+            background: #10b981;
+            border-color: #10b981;
+            color: #ffffff;
+        }
+
+        .step-bubble.active {
+            background: #FF6B00;
+            border-color: #FF6B00;
+            color: #ffffff;
+            box-shadow: 0 0 0 5px rgba(255, 107, 0, 0.2);
+        }
+
+        .step-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.88rem;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-key {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .info-val {
+            color: #0f172a;
+            font-weight: 800;
+            text-align: right;
+        }
+
+        .table-items {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-items th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.95rem 1.25rem;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .table-items td {
+            padding: 1.15rem 1.25rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+
+        .btn-action-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-action-hero.accept { background: #16a34a; color: #fff; }
+        .btn-action-hero.accept:hover { background: #15803d; }
+
+        .btn-action-hero.arrived { background: #8b5cf6; color: #fff; }
+        .btn-action-hero.arrived:hover { background: #7c3aed; }
+
+        .btn-action-hero.pickup { background: #1d4ed8; color: #fff; }
+        .btn-action-hero.pickup:hover { background: #1e40af; }
+
+        .btn-action-hero.confirm { background: #059669; color: #fff; }
+        .btn-action-hero.confirm:hover { background: #047857; }
+
+        @media (max-width: 992px) {
+            .portal-sidebar {
+                transform: translateX(-100%);
+            }
+            .portal-sidebar.open {
+                transform: translateX(0);
+            }
+            .portal-main-wrapper {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="portal-sidebar" id="portalSidebar">
+        <div>
+            <!-- Brand -->
+            <a th:href="@{/delivery/pickups}" class="sidebar-brand-group">
+                <div class="brand-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                </div>
+                <div class="brand-text-wrap">
+                    <h2>EShoppingZone</h2>
+                    <span>Logistics</span>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <ul class="sidebar-menu">
+                <li>
+                    <a th:href="@{/delivery/pickups}" class="nav-item-link active">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                        </svg>
+                        <span>Pickup Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/orders}" class="nav-item-link">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="1" y="3" width="15" height="13"></rect>
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                        <span>Deliveries Hub</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/profile}" class="nav-item-link">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <div>
+                            <div style="font-weight: 800; line-height: 1.1;" th:text="${currentUser.fullName}">David Express</div>
+                            <div style="font-size: 0.72rem; color: #94a3b8; font-weight: 600;">Delivery Agent</div>
+                        </div>
+                    </a>
+                </li>
+                <li style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #f1f5f9;">
+                    <a th:href="@{/logout}" class="nav-item-link" style="color: #ef4444;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Status Widget -->
+        <div class="sidebar-footer-widget">
+            <div class="status-indicator-live">
+                <span class="live-dot"></span>
+                <span>Online</span>
+            </div>
+            <div class="meta-detail-row" style="font-size: 0.78rem; color: #64748b;">
+                <span>🚐 Vehicle: <strong>TN 09 AB 1234</strong></span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="portal-main-wrapper">
+        
+        <!-- TOPBAR -->
+        <header class="portal-topbar">
+            <div class="topbar-left">
+                <a th:href="@{/delivery/pickups}" style="color: var(--primary-blue); font-weight: 800; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
+                    &larr; Back to Task Hub
+                </a>
+            </div>
+
+            <div class="topbar-right">
+                <a th:href="@{/notifications}" class="notif-bell-btn" title="Notifications">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span class="notif-count-badge">3</span>
+                </a>
+
+                <a th:href="@{/profile}" class="agent-top-profile">
+                    <div class="top-avatar-img">🧑‍✈️</div>
+                    <div>
+                        <div style="font-size: 0.88rem; font-weight: 800; color: var(--text-main); line-height: 1.1;" th:text="${currentUser.fullName}">David Express</div>
+                        <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Delivery Agent</div>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <!-- CONTENT BODY -->
+        <main class="portal-content-body">
+            <!-- Flash Alerts -->
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Page Title & Actions -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h1 style="font-weight: 900; font-size: 2rem; color: #0f172a; margin: 0; letter-spacing: -0.02em;">
+                        Pickup Task #<span th:text="${order.orderId}">1001</span>
+                    </h1>
+                    <p style="color: #64748b; font-size: 0.9rem; margin-top: 0.2rem; margin-bottom: 0;">
+                        Created on <strong th:text="${#temporals.format(order.orderDate, 'dd-MMM-yyyy, hh:mm a')}">Date</strong> &bull; 
+                        <span class="badge" th:classappend="${order.orderStatus == 'DELIVERED' ? 'badge-success' : 'badge-primary'}" th:text="${order.orderStatus}">STATUS</span>
+                    </p>
+                </div>
+
+                <!-- Action Buttons Header -->
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                    <!-- Accept -->
+                    <form th:if="${order.orderStatus == 'ASSIGNED' or (order.orderStatus == 'READY_FOR_PICKUP' and order.deliveryAgentId != null)}" th:action="@{/delivery/pickups/{id}/action(id=${order.orderId})}" method="post">
+                        <input type="hidden" name="action" value="ACCEPT">
+                        <button type="submit" class="btn-action-hero accept">
+                            ✓ Accept Assignment
+                        </button>
+                    </form>
+
+                    <!-- Reject -->
+                    <form th:if="${order.orderStatus == 'ASSIGNED' or order.orderStatus == 'ACCEPTED'}" 
+                          th:action="@{/delivery/pickups/{id}/action(id=${order.orderId})}" 
+                          method="post" 
+                          onsubmit="return handleRejectAssignment(event, this, [[${order.orderId}]]);">
+                        <input type="hidden" name="action" value="REJECT">
+                        <input type="hidden" name="reason" value="Agent declined assignment">
+                        <button type="submit" class="btn btn-outline" style="color: #ef4444; border-color: #fca5a5; font-weight: 700; background: #fff; padding: 0.75rem 1rem; border-radius: 12px;">
+                            ✕ Reject
+                        </button>
+                    </form>
+
+                    <!-- Arrived -->
+                    <form th:if="${order.orderStatus == 'ACCEPTED'}" th:action="@{/delivery/pickups/{id}/action(id=${order.orderId})}" method="post">
+                        <input type="hidden" name="action" value="ARRIVED">
+                        <button type="submit" class="btn-action-hero arrived">
+                            📍 Mark Arrived at Hub
+                        </button>
+                    </form>
+
+                    <!-- Pick Up -->
+                    <form th:if="${order.orderStatus == 'ARRIVED'}" th:action="@{/delivery/pickups/{id}/action(id=${order.orderId})}" method="post">
+                        <input type="hidden" name="action" value="PICKUP">
+                        <button type="submit" class="btn-action-hero pickup">
+                            📦 Pick Up Package
+                        </button>
+                    </form>
+
+                    <!-- Confirm -->
+                    <form th:if="${order.orderStatus == 'PICKED_UP'}" th:action="@{/delivery/pickups/{id}/action(id=${order.orderId})}" method="post">
+                        <input type="hidden" name="action" value="CONFIRM">
+                        <button type="submit" class="btn-action-hero confirm">
+                            🚚 Confirm &amp; Dispatch
+                        </button>
+                    </form>
+
+                    <!-- Out for Delivery -->
+                    <form th:if="${order.orderStatus == 'SHIPPED'}" th:action="@{/delivery/pickups/{id}/action(id=${order.orderId})}" method="post">
+                        <input type="hidden" name="action" value="OUT_FOR_DELIVERY">
+                        <button type="submit" class="btn-action-hero" style="background: #ea580c; color: #fff;">
+                            🛵 Out for Delivery
+                        </button>
+                    </form>
+
+                    <!-- Deliver with OTP -->
+                    <form th:if="${order.orderStatus == 'OUT_FOR_DELIVERY'}" th:action="@{/delivery/pickups/{id}/action(id=${order.orderId})}" method="post"
+                          onsubmit="return handleCompleteDelivery(event, this);">
+                        <input type="hidden" name="action" value="DELIVER">
+                        <input type="hidden" name="otp" id="deliverOtpField" value="">
+                        <input type="hidden" name="proof" id="deliverProofField" value="">
+                        <button type="submit" class="btn-action-hero" style="background: #16a34a; color: #fff;">
+                            🔐 Complete Handover (Verify OTP)
+                        </button>
+                    </form>
+
+                    <!-- Failed Delivery -->
+                    <form th:if="${order.orderStatus == 'OUT_FOR_DELIVERY'}" th:action="@{/delivery/pickups/{id}/action(id=${order.orderId})}" method="post"
+                          onsubmit="return handleFailedDelivery(event, this);">
+                        <input type="hidden" name="action" value="FAILED">
+                        <input type="hidden" name="reason" id="failedReasonField" value="Customer unavailable">
+                        <button type="submit" class="btn btn-outline" style="color: #dc2626; border-color: #fca5a5; background: #fff;">
+                            ⚠️ Report Issue
+                        </button>
+                    </form>
+
+                    <!-- GPS Navigation -->
+                    <a th:href="${mapsNavUrl}" target="_blank" class="btn btn-secondary" style="font-weight: 700; background: #1d4ed8; color: #fff; border-color: #1d4ed8; padding: 0.75rem 1.15rem; border-radius: 12px;">
+                        🗺️ GPS Navigation
+                    </a>
+                </div>
+            </div>
+
+            <!-- 5-Step Stepper Card -->
+            <div class="details-card">
+                <h3 style="font-weight: 800; font-size: 1.05rem; color: #0f172a; margin: 0 0 1.25rem 0;">Pickup Lifecycle Stepper</h3>
+                <div class="stepper-container">
+                    <div class="stepper-step">
+                        <div class="step-bubble" th:classappend="${order.orderStatus != 'CANCELLED' ? 'completed' : ''}">✓</div>
+                        <div class="step-label">1. Assigned</div>
+                    </div>
+                    <div class="stepper-step">
+                        <div class="step-bubble" th:classappend="${order.orderStatus == 'ACCEPTED' or order.orderStatus == 'ARRIVED' or order.orderStatus == 'PICKED_UP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? 'completed' : (order.orderStatus == 'ASSIGNED' ? 'active' : '')}">
+                            <span th:text="${order.orderStatus == 'ACCEPTED' or order.orderStatus == 'ARRIVED' or order.orderStatus == 'PICKED_UP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? '✓' : '2'}">2</span>
+                        </div>
+                        <div class="step-label">2. Accepted</div>
+                    </div>
+                    <div class="stepper-step">
+                        <div class="step-bubble" th:classappend="${order.orderStatus == 'ARRIVED' or order.orderStatus == 'PICKED_UP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? 'completed' : (order.orderStatus == 'ACCEPTED' ? 'active' : '')}">
+                            <span th:text="${order.orderStatus == 'ARRIVED' or order.orderStatus == 'PICKED_UP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? '✓' : '3'}">3</span>
+                        </div>
+                        <div class="step-label">3. Arrived</div>
+                    </div>
+                    <div class="stepper-step">
+                        <div class="step-bubble" th:classappend="${order.orderStatus == 'PICKED_UP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? 'completed' : (order.orderStatus == 'ARRIVED' ? 'active' : '')}">
+                            <span th:text="${order.orderStatus == 'PICKED_UP' or order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED' ? '✓' : '4'}">4</span>
+                        </div>
+                        <div class="step-label">4. Picked Up</div>
+                    </div>
+                    <div class="stepper-step">
+                        <div class="step-bubble" th:classappend="${order.orderStatus == 'SHIPPED' or order.orderStatus == 'OUT_FOR_DELIVERY' or order.orderStatus == 'DELIVERED' ? 'completed' : (order.orderStatus == 'PICKED_UP' ? 'active' : '')}">
+                            <span th:text="${order.orderStatus == 'SHIPPED' or order.orderStatus == 'OUT_FOR_DELIVERY' or order.orderStatus == 'DELIVERED' ? '✓' : '5'}">5</span>
+                        </div>
+                        <div class="step-label">5. Dispatched</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-Column Details Grid -->
+            <div class="grid-2col">
+                <!-- Merchant Warehouse -->
+                <div class="details-card" style="border-left: 4px solid #FF6B00;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <h3 style="font-weight: 800; font-size: 1.1rem; color: #0f172a; margin: 0;">
+                                🏢 Merchant Pickup Location
+                            </h3>
+                            <p style="font-size: 0.82rem; color: #64748b; margin: 0.2rem 0 0 0;">
+                                Collect package from this warehouse hub.
+                            </p>
+                        </div>
+                        <span class="badge badge-primary">PICKUP</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-key">Merchant Name</span>
+                        <span class="info-val" th:text="${merchantName}">EShoppingZone Hub</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">Merchant Phone</span>
+                        <span class="info-val" th:text="${merchantPhone}">+91 98490 12345</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">Warehouse Address</span>
+                        <span class="info-val" style="max-width: 250px; line-height: 1.4;" th:text="${merchantAddress}">Hub Address</span>
+                    </div>
+
+                    <div style="margin-top: 1.25rem;">
+                        <a th:href="${mapsNavUrl}" target="_blank" class="btn btn-primary btn-sm" style="display: block; text-align: center; background: #FF6B00; border-color: #FF6B00; font-weight: 800; padding: 0.65rem 1rem; border-radius: 10px;">
+                            🗺️ Open in Google Maps &rarr;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Customer Destination -->
+                <div class="details-card" style="border-left: 4px solid #10b981;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <h3 style="font-weight: 800; font-size: 1.1rem; color: #0f172a; margin: 0;">
+                                📍 Customer Destination
+                            </h3>
+                            <p style="font-size: 0.82rem; color: #64748b; margin: 0.2rem 0 0 0;">
+                                Drop-off destination for this package.
+                            </p>
+                        </div>
+                        <span class="badge badge-success">DELIVERY</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-key">Customer ID</span>
+                        <span class="info-val" th:text="'#' + ${order.customerId}">#1</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">Delivery Address</span>
+                        <span class="info-val" style="max-width: 250px; line-height: 1.4;" th:text="${order.shippingAddress}">Customer Address</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">Payment Mode</span>
+                        <span class="info-val" th:text="${order.paymentMode}">ONLINE_UPI</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">Total Order Value</span>
+                        <span class="info-val" style="font-size: 1.1rem; font-weight: 900; color: #ea580c;">₹<span th:text="${order.amountPaid}">0.00</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="details-card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 0;">📦 Package Items (<span th:text="${order.totalQuantity}">1</span> Items)</h3>
+                    <span class="badge badge-primary">INSPECTION CHECKLIST</span>
+                </div>
+                <table class="table-items">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th style="text-align: right;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${order.orderItems}">
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.85rem;">
+                                    <img th:if="${item.productImage != null}" th:src="${item.productImage}" style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0;" alt="Product">
+                                    <div>
+                                        <div style="font-weight: 800; color: #0f172a; font-size: 0.92rem;" th:text="${item.productName}">Product Name</div>
+                                        <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.15rem;">Product ID: #<span th:text="${item.productId}">1</span></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="font-weight: 700; color: #334155;">₹<span th:text="${item.price}">0.00</span></td>
+                            <td style="font-weight: 800; color: #0f172a;" th:text="${item.quantity}">1</td>
+                            <td style="text-align: right; font-weight: 900; font-size: 1rem; color: #0f172a;">
+                                ₹<span th:text="${item.subtotal}">0.00</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function handleRejectAssignment(event, form, orderId) {
+            event.preventDefault();
+            const reason = prompt("Reject Pickup Assignment #" + orderId + "\n\nPlease state the reason for rejecting (Assignment will return to open pool for reassignment):", "Vehicle breakdown / Out of delivery zone");
+            if (reason !== null) {
+                const finalReason = reason.trim() ? reason.trim() : "Agent declined assignment";
+                const reasonInput = form.querySelector('input[name="reason"]');
+                if (reasonInput) reasonInput.value = finalReason;
+                form.submit();
+            }
+            return false;
+        }
+
+        function handleCompleteDelivery(event, form) {
+            event.preventDefault();
+            const otp = prompt("🔐 Customer Handover Verification\n\nPlease ask the customer for the 4-digit Delivery OTP displayed on their order screen:");
+            if (otp !== null) {
+                if (!otp.trim()) {
+                    alert("Delivery OTP is required to complete delivery handover.");
+                    return false;
+                }
+                const proof = prompt("Optional: Enter photo/signature reference note (or press OK to proceed):", "Handed over directly to customer");
+                document.getElementById('deliverOtpField').value = otp.trim();
+                document.getElementById('deliverProofField').value = proof ? proof.trim() : "Verified with Customer OTP";
+                form.submit();
+            }
+            return false;
+        }
+
+        function handleFailedDelivery(event, form) {
+            event.preventDefault();
+            const reason = prompt("⚠️ Report Delivery Exception\n\nPlease select/enter reason for delivery failure:", "Customer unavailable at address / Rescheduled");
+            if (reason !== null) {
+                document.getElementById('failedReasonField').value = reason.trim() ? reason.trim() : "Customer unavailable";
+                form.submit();
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>

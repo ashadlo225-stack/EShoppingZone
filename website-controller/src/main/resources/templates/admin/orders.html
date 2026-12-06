@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders Oversight - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('orders')}"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+            <div>
+                <h2 style="font-weight: 800; font-size: 1.35rem; color: var(--gray-900); margin: 0;">Global Orders & Fulfillment Oversight</h2>
+                <p style="color: var(--gray-500); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Inspect orders across all statuses, assign logistics delivery drivers, and execute refunds.</p>
+            </div>
+            
+            <form th:action="@{/admin/orders}" method="get" style="display: flex; gap: 0.5rem;">
+                <select name="status" onchange="this.form.submit()" style="padding: 0.55rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.85rem; background: var(--white);">
+                    <option value="">All Order Statuses</option>
+                    <option value="CREATED" th:selected="${selectedStatus == 'CREATED'}">CREATED</option>
+                    <option value="CONFIRMED" th:selected="${selectedStatus == 'CONFIRMED'}">CONFIRMED</option>
+                    <option value="PROCESSING" th:selected="${selectedStatus == 'PROCESSING'}">PROCESSING</option>
+                    <option value="SHIPPED" th:selected="${selectedStatus == 'SHIPPED'}">SHIPPED</option>
+                    <option value="OUT_FOR_DELIVERY" th:selected="${selectedStatus == 'OUT_FOR_DELIVERY'}">OUT_FOR_DELIVERY</option>
+                    <option value="DELIVERED" th:selected="${selectedStatus == 'DELIVERED'}">DELIVERED</option>
+                    <option value="CANCELLED" th:selected="${selectedStatus == 'CANCELLED'}">CANCELLED</option>
+                </select>
+            </form>
+        </div>
+
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;">
+            <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+                    <tr>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Order</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Customer</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Date</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Total Amount</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Payment</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Status</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${orders == null or orders.isEmpty()}">
+                        <td colspan="7" style="padding: 2.5rem; text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+                            No orders found in this filter view.
+                        </td>
+                    </tr>
+                    <tr th:each="o : ${orders}" style="border-bottom: 1px solid var(--gray-100);">
+                        <td style="padding: 1rem 1.25rem; font-weight: 800; color: var(--gray-900);" th:text="'#' + ${o.orderId}">#1</td>
+                        <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray-700);" th:text="'Customer #' + ${o.customerId}">Customer #1</td>
+                        <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray-500);" th:text="${#temporals.format(o.orderDate, 'MMM dd, yyyy HH:mm')}">Date</td>
+                        <td style="padding: 1rem 1.25rem; font-weight: 800; color: var(--primary);" th:text="'₹' + ${#numbers.formatDecimal(o.amountPaid, 1, 2)}">₹499.00</td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <span class="badge" 
+                                  th:classappend="${o.paymentStatus == 'SUCCESS' ? 'badge-success' : (o.paymentStatus == 'REFUNDED' ? 'badge-info' : 'badge-warning')}"
+                                  th:text="${o.paymentMode != null ? o.paymentMode : 'WALLET'}">WALLET</span>
+                        </td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <span class="badge" 
+                                  th:classappend="${o.orderStatus == 'DELIVERED' ? 'badge-success' : (o.orderStatus == 'CANCELLED' ? 'badge-danger' : 'badge-warning')}"
+                                  th:text="${o.orderStatus}">CONFIRMED</span>
+                        </td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <a th:href="@{'/admin/orders/' + ${o.orderId}}" class="btn btn-secondary btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Details</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Admin Orders Pagination -->
+        <div th:replace="~{fragments/pagination :: pagination(${pagedOrders}, '/admin/orders')}"></div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

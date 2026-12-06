@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notice - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 4rem 1.5rem; text-align: center;">
+        <div style="max-width: 550px; margin: 0 auto; background: var(--white); padding: 3rem 2rem; border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-md);">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem;">⚠️</div>
+            <h1 style="font-weight: 800; color: var(--gray-900); margin-bottom: 0.75rem;">Service Notice</h1>
+            <p style="color: var(--gray-600); line-height: 1.6; margin-bottom: 2rem;" 
+               th:text="${errorMsg != null ? errorMsg : 'An unexpected condition occurred or the requested microservice is currently unreachable.'}">
+                Message here...
+            </p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a th:href="@{/products}" class="btn btn-primary">Browse Store Catalog</a>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

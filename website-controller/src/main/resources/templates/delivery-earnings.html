@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earnings &amp; Incentives - Delivery Agent Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --app-bg: #F8F9FB;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --primary-blue: #FF6B00;
+            --primary-blue-hover: #E05E00;
+            --primary-blue-light: #FFF2E5;
+            --accent-orange: #FF8A2B;
+            --accent-green: #22C55E;
+            --text-main: #172033;
+            --text-muted: #64748B;
+            --border-color: #E5E7EB;
+            --radius-md: 12px;
+            --radius-lg: 14px;
+            --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--app-bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .portal-sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem 1.15rem;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .sidebar-brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-main);
+            padding: 0.25rem 0.5rem 1.5rem 0.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 1.25rem;
+        }
+
+        .brand-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #fff7ed;
+            border: 1px solid #ffedd5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .portal-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+
+        .nav-item-link:hover {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .nav-item-link.active {
+            background-color: var(--primary-blue-light);
+            color: var(--primary-blue);
+        }
+
+        .portal-main-wrapper {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .portal-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .portal-content-body {
+            padding: 2rem;
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 1.35rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .kpi-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .kpi-val {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin: 0.35rem 0;
+        }
+
+        .table-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .report-table th {
+            background: #f8fafc;
+            padding: 0.9rem 1.25rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .report-table td {
+            padding: 1rem 1.25rem;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .report-table tr:hover td {
+            background: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="portal-sidebar">
+        <div>
+            <a th:href="@{/delivery/pickups}" class="sidebar-brand-group">
+                <div class="brand-icon-box">🚚</div>
+                <div class="brand-text-wrap">
+                    <h2 style="font-size: 1.05rem; font-weight: 900; margin: 0;">EShoppingZone</h2>
+                    <span style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Logistics Hub</span>
+                </div>
+            </a>
+
+            <ul class="portal-nav-list">
+                <li>
+                    <a th:href="@{/delivery/pickups}" class="nav-item-link">
+                        <span>📦</span>
+                        <span>Pickup Management</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/delivery/earnings}" class="nav-item-link active">
+                        <span>💰</span>
+                        <span>Earnings &amp; Incentives</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/profile}" class="nav-item-link">
+                        <span>🧑‍✈️</span>
+                        <span>Agent Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/}" class="nav-item-link">
+                        <span>🛍️</span>
+                        <span>Storefront</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="nav-item-link" style="width: 100%; border: none; background: transparent; cursor: pointer; color: #ef4444;">
+                    <span>🚪</span>
+                    <span>Sign Out</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div class="portal-main-wrapper">
+        <!-- TOPBAR -->
+        <header class="portal-topbar">
+            <div>
+                <h1 style="font-size: 1.25rem; font-weight: 900; color: var(--text-main); margin: 0;">💰 Agent Earnings &amp; Payouts Ledger</h1>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0.15rem 0 0 0;">Track completed handoffs, mileage bonuses, and weekly settlements.</p>
+            </div>
+
+            <!-- Availability Switcher Toggle -->
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <form th:action="@{/delivery/availability}" method="post" style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">Duty Status:</span>
+                    <select name="status" onchange="this.form.submit()" 
+                            style="padding: 0.4rem 0.75rem; border-radius: 20px; font-weight: 800; font-size: 0.82rem; border: 1.5px solid #cbd5e1; cursor: pointer;"
+                            th:styleappend="${agentStatus == 'AVAILABLE' ? 'background: #dcfce7; color: #166534; border-color: #86efac;' : (agentStatus == 'BUSY' ? 'background: #fef3c7; color: #92400e; border-color: #fde047;' : 'background: #f1f5f9; color: #475569; border-color: #cbd5e1;')}">
+                        <option value="AVAILABLE" th:selected="${agentStatus == 'AVAILABLE'}">🟢 Available for Delivery</option>
+                        <option value="BUSY" th:selected="${agentStatus == 'BUSY'}">🟡 On Active Task (Busy)</option>
+                        <option value="OFFLINE" th:selected="${agentStatus == 'OFFLINE'}">⚪ Off-Duty (Offline)</option>
+                    </select>
+                </form>
+
+                <div style="display: flex; align-items: center; gap: 0.5rem; border-left: 1px solid var(--border-color); padding-left: 1rem;">
+                    <span style="font-size: 1.5rem;">🧑‍✈️</span>
+                    <div>
+                        <div style="font-size: 0.85rem; font-weight: 800;" th:text="${currentUser.fullName}">David Express</div>
+                        <div style="font-size: 0.72rem; color: var(--text-muted);">Courier Agent</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT BODY -->
+        <main class="portal-content-body">
+            <!-- Flash Alerts -->
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Completed Deliveries</div>
+                    <div class="kpi-val" style="color: var(--primary-blue);" th:text="${completedDeliveries}">0</div>
+                    <div style="font-size: 0.78rem; color: #10b981; font-weight: 700;">₹50.00 base pay / delivery</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Base Payout Earned</div>
+                    <div class="kpi-val" style="color: #0f172a;" th:text="'₹' + ${#numbers.formatDecimal(baseEarnings, 1, 2)}">₹0.00</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">Guaranteed task compensation</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Milestone &amp; Speed Bonus</div>
+                    <div class="kpi-val" style="color: var(--accent-orange);" th:text="'₹' + ${#numbers.formatDecimal(bonusEarnings, 1, 2)}">₹0.00</div>
+                    <div style="font-size: 0.78rem; color: var(--accent-orange); font-weight: 700;">+₹150 for 5+ orders/day</div>
+                </div>
+                <div class="kpi-card" style="background: linear-gradient(135deg, #FF6B00 0%, #FF8A2B 100%); color: #ffffff;">
+                    <div class="kpi-label" style="color: #FFE4CC;">Total Earnings</div>
+                    <div class="kpi-val" style="color: #ffffff;" th:text="'₹' + ${#numbers.formatDecimal(totalEarnings, 1, 2)}">₹0.00</div>
+                    <div style="font-size: 0.78rem; color: #FFE4CC; font-weight: 600;">Direct weekly bank deposit</div>
+                </div>
+            </div>
+
+            <!-- Incentive Rule Banner -->
+            <div style="background: #FFF2E5; border: 1px solid #FFE0C2; border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span style="font-size: 2rem;">🏆</span>
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 800; color: #C24F00; margin: 0 0 0.2rem 0;">Daily Courier Incentive Policy</h4>
+                        <p style="font-size: 0.82rem; color: #7C2D12; margin: 0;">Complete 5 or more successful package deliveries within a 24-hour cycle to earn a flat <strong>₹150.00 daily peak-performance bonus</strong>.</p>
+                    </div>
+                </div>
+                <div>
+                    <span style="background: #FF6B00; color: #ffffff; font-size: 0.8rem; font-weight: 800; padding: 0.4rem 0.9rem; border-radius: 20px;">
+                        Active Policy 2026
+                    </span>
+                </div>
+            </div>
+
+            <!-- Ledger Table -->
+            <div class="table-card">
+                <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 1.05rem; font-weight: 800; margin: 0;">📋 Completed Delivery Payouts Breakdown</h3>
+                    <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;" th:text="${completedOrders.size()} + ' Deliveries Total'">0 Deliveries</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Delivery Date</th>
+                                <th>Destination / Customer</th>
+                                <th style="text-align: right;">Base Commission</th>
+                                <th style="text-align: right;">Milestone Bonus</th>
+                                <th style="text-align: right;">Total Payout</th>
+                                <th style="text-align: center;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${completedOrders.isEmpty()}">
+                                <td colspan="7" style="padding: 3.5rem 1rem; text-align: center; color: var(--text-muted);">
+                                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🛵</div>
+                                    <div style="font-weight: 700; font-size: 1rem; color: var(--text-main);">No Completed Deliveries Yet</div>
+                                    <p style="font-size: 0.85rem; margin: 0.35rem 0 0 0;">Accept pickups and fulfill orders to begin earning payouts!</p>
+                                </td>
+                            </tr>
+                            <tr th:each="ord : ${completedOrders}">
+                                <td style="font-weight: 800; color: var(--primary-blue);" th:text="'#' + ${ord.orderId}">#1001</td>
+                                <td style="font-size: 0.82rem; color: var(--text-muted);" th:text="${#temporals.format(ord.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                                <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" th:text="${ord.shippingAddress}">Address</td>
+                                <td style="text-align: right; font-weight: 700; color: var(--text-main);">₹50.00</td>
+                                <td style="text-align: right; font-weight: 700; color: var(--accent-orange);">₹0.00</td>
+                                <td style="text-align: right; font-weight: 900; color: #16a34a;">₹50.00</td>
+                                <td style="text-align: center;">
+                                    <span style="background: #dcfce7; color: #15803d; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px;">
+                                        SETTLED
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

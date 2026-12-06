@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile &amp; Account Settings - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-orange: #FF6A00;
+            --brand-orange-hover: #e55e00;
+            --brand-orange-light: #fff7ed;
+            --brand-orange-border: #fed7aa;
+            --dark-navy: #172033;
+            --bg-light: #F8F9FB;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem 4rem;
+        }
+
+        .profile-card-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px -4px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 1.25rem;
+            background: linear-gradient(135deg, #FF6A00 0%, #ea580c 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(255, 106, 0, 0.25);
+            border: 3px solid #ffffff;
+            overflow: hidden;
+        }
+
+        .custom-form-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--dark-navy);
+            margin-bottom: 0.35rem;
+            display: block;
+        }
+
+        .custom-form-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dark-navy);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .custom-form-input:focus {
+            background: #ffffff;
+            border-color: var(--brand-orange);
+            box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.12);
+        }
+
+        .address-item-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .address-item-card:hover {
+            border-color: var(--brand-orange);
+            box-shadow: 0 6px 16px -4px rgba(255, 106, 0, 0.1);
+        }
+
+        .btn-orange {
+            background: var(--brand-orange);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-orange:hover {
+            background: var(--brand-orange-hover);
+            transform: translateY(-1px);
+        }
+
+        .password-toggle-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="profile-container">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="font-size: 2rem; font-weight: 900; color: var(--dark-navy); margin: 0 0 0.35rem 0;">Account &amp; Profile Settings</h1>
+                <p style="color: #64748b; font-size: 0.95rem; margin: 0;">Manage your personal profile, secure your password, and organize your delivery addresses.</p>
+            </div>
+            <a th:href="@{/profile/edit}" class="btn-orange">
+                <span>✏️ Edit Profile Info</span>
+            </a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 340px 1fr; gap: 2rem; align-items: start;">
+            
+            <!-- LEFT: Profile Summary & Security -->
+            <div>
+                <!-- User Profile Card -->
+                <div class="profile-card-box" style="text-align: center;">
+                    <div class="profile-avatar-circle">
+                        <img th:if="${profile.image != null and !profile.image.isBlank()}" 
+                             th:src="${profile.image}" 
+                             alt="Avatar" 
+                             style="width: 100%; height: 100%; object-fit: cover;">
+                        <span th:unless="${profile.image != null and !profile.image.isBlank()}" 
+                              th:text="${profile.fullName != null and !profile.fullName.isBlank() ? #strings.toUpperCase(#strings.substring(profile.fullName, 0, 1)) : 'U'}">U</span>
+                    </div>
+
+                    <h2 style="font-weight: 900; color: var(--dark-navy); font-size: 1.35rem; margin: 0 0 0.25rem 0;" th:text="${profile.fullName}">User Name</h2>
+                    <p style="color: #64748b; font-size: 0.88rem; margin: 0 0 0.75rem 0;" th:text="${profile.email}">user@example.com</p>
+                    
+                    <span class="badge badge-primary" style="margin-bottom: 1.5rem;" th:text="${profile.role}">CUSTOMER</span>
+
+                    <div style="text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; padding: 1rem 1.25rem; border-radius: 12px; font-size: 0.85rem; margin-bottom: 1.5rem;">
+                        <div style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">Mobile:</span>
+                            <strong style="color: var(--dark-navy);" th:text="${profile.mobileNumber}">1234567890</strong>
+                        </div>
+                        <div style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">Gender:</span>
+                            <strong style="color: var(--dark-navy);" th:text="${profile.gender != null ? profile.gender : 'Not set'}">Male</strong>
+                        </div>
+                        <div style="margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">Date of Birth:</span>
+                            <strong style="color: var(--dark-navy);" th:text="${profile.dateOfBirth != null ? profile.dateOfBirth : 'Not set'}">1995-05-15</strong>
+                        </div>
+                        <div th:if="${profile.about != null and !profile.about.isBlank()}" style="margin-top: 0.5rem; border-top: 1px solid #e2e8f0; padding-top: 0.5rem;">
+                            <span style="color: #64748b; font-size: 0.78rem;">About:</span>
+                            <p style="margin: 0.2rem 0 0 0; color: #334155; font-size: 0.82rem;" th:text="${profile.about}">Bio</p>
+                        </div>
+                    </div>
+
+                    <a th:href="@{/profile/edit}" class="btn btn-secondary btn-block btn-sm" style="font-weight: 700;">Update Personal Info</a>
+                </div>
+
+                <!-- Change Password Box -->
+                <div class="profile-card-box">
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--dark-navy); margin: 0 0 0.35rem 0;">🔒 Change Password</h3>
+                    <p style="color: #64748b; font-size: 0.82rem; margin: 0 0 1.25rem 0;">Keep your EShoppingZone account secure by updating your password regularly.</p>
+
+                    <form th:action="@{/profile/change-password}" th:object="${changePasswordRequest}" method="post">
+                        <div style="margin-bottom: 1rem; position: relative;">
+                            <label class="custom-form-label">Current Password *</label>
+                            <input type="password" 
+                                   id="currentPassInput" 
+                                   th:field="*{oldPassword}" 
+                                   required 
+                                   class="custom-form-input" 
+                                   placeholder="Current password"
+                                   style="padding-right: 2.5rem;">
+                            <button type="button" class="password-toggle-btn" onclick="togglePassField('currentPassInput')">👁️</button>
+                        </div>
+
+                        <div style="margin-bottom: 1rem; position: relative;">
+                            <label class="custom-form-label">New Password *</label>
+                            <input type="password" 
+                                   id="newPassInput" 
+                                   th:field="*{newPassword}" 
+                                   required 
+                                   minlength="8" 
+                                   class="custom-form-input" 
+                                   placeholder="New password (min 8 chars, letter + digit)"
+                                   style="padding-right: 2.5rem;">
+                            <button type="button" class="password-toggle-btn" onclick="togglePassField('newPassInput')">👁️</button>
+                        </div>
+
+                        <div style="margin-bottom: 1.25rem; position: relative;">
+                            <label class="custom-form-label">Confirm New Password *</label>
+                            <input type="password" 
+                                   id="confirmPassInput" 
+                                   th:field="*{confirmPassword}" 
+                                   required 
+                                   minlength="8" 
+                                   class="custom-form-input" 
+                                   placeholder="Confirm new password"
+                                   style="padding-right: 2.5rem;">
+                            <button type="button" class="password-toggle-btn" onclick="togglePassField('confirmPassInput')">👁️</button>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block btn-sm" style="font-weight: 800; padding: 0.75rem;">
+                            Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- RIGHT: Manage Shipping Addresses & Quick Portals -->
+            <div>
+                <!-- Admin Quick Panel (if admin) -->
+                <div th:if="${currentUser != null and currentUser.admin}" class="profile-card-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div>
+                            <span class="badge" style="background: #f5f3ff; color: #7c3aed; font-weight: 800;">🛡️ Administrator</span>
+                            <h2 style="font-size: 1.35rem; font-weight: 900; margin: 0.35rem 0 0 0;">Control Center</h2>
+                        </div>
+                        <a th:href="@{/admin}" class="btn btn-secondary btn-sm" style="font-weight: 700;">Open Dashboard &rarr;</a>
+                    </div>
+                    <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1.25rem;">Access platform telemetry, user role assignments, audit logs, and catalog management.</p>
+                </div>
+
+                <!-- Merchant Quick Panel (if merchant) -->
+                <div th:if="${currentUser != null and currentUser.merchant}" class="profile-card-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div>
+                            <span class="badge badge-warning" style="font-weight: 800;">🏪 Merchant</span>
+                            <h2 style="font-size: 1.35rem; font-weight: 900; margin: 0.35rem 0 0 0;">Store Inventory Hub</h2>
+                        </div>
+                        <a th:href="@{/merchant/products}" class="btn btn-secondary btn-sm" style="font-weight: 700;">Manage Products &rarr;</a>
+                    </div>
+                    <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 1.25rem;">Manage your store inventory, update product prices, and track catalog performance.</p>
+                </div>
+
+                <!-- Available Offers & Coupons Box -->
+                <div class="profile-card-box" style="border: 1px solid #fed7aa; background: linear-gradient(180deg, #fffbf5 0%, #ffffff 100%);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+                        <div>
+                            <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: #ffedd5; color: #c2410c; padding: 0.2rem 0.65rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; margin-bottom: 0.35rem;">
+                                🎁 Special Member Privileges
+                            </div>
+                            <h2 style="font-size: 1.35rem; font-weight: 900; color: var(--dark-navy); margin: 0;">🎟️ Available Offers &amp; Discount Vouchers</h2>
+                            <p style="color: #64748b; font-size: 0.88rem; margin: 0.2rem 0 0 0;">Redeem these verified promotional coupons on checkout to enjoy instant savings on your cart!</p>
+                        </div>
+                        <span class="badge" style="background: #ea580c; color: white; font-weight: 800;"
+                              th:text="${availableCoupons != null ? availableCoupons.size() + ' Active Offers' : '0 Active Offers'}">0 Active Offers</span>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div th:if="${availableCoupons == null or availableCoupons.isEmpty()}" 
+                         style="padding: 2rem 1.5rem; text-align: center; background: #ffffff; border: 1.5px dashed #fed7aa; border-radius: 14px;">
+                        <div style="font-size: 2.2rem; margin-bottom: 0.4rem;">🎉</div>
+                        <h4 style="font-weight: 800; color: var(--dark-navy); margin: 0 0 0.2rem 0;">No Active Coupons Right Now</h4>
+                        <p style="color: #64748b; font-size: 0.85rem; margin: 0;">Check back soon! Exclusive festive discounts and weekend flash sales are added regularly.</p>
+                    </div>
+
+                    <!-- Coupons Grid -->
+                    <div th:unless="${availableCoupons == null or availableCoupons.isEmpty()}" 
+                         style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+                        <div th:each="ac : ${availableCoupons}" 
+                             style="background: #ffffff; border: 1.5px dashed #f97316; border-radius: 14px; padding: 1.15rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; box-shadow: 0 2px 8px rgba(249,115,22,0.06); transition: transform 0.2s ease;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span style="font-family: 'Courier New', monospace; font-weight: 900; font-size: 1.1rem; color: #c2410c; background: #fff7ed; padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid #ffedd5;"
+                                          th:text="${ac.code}">WELCOME10</span>
+                                    <span style="font-weight: 900; font-size: 1.15rem; color: #16a34a;"
+                                          th:text="${ac.discountPercentage + '% OFF'}">10% OFF</span>
+                                </div>
+                                <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--dark-navy); margin: 0 0 0.35rem 0;"
+                                    th:text="${ac.name}">Welcome Discount</h4>
+                                <div style="font-size: 0.8rem; color: #64748b; line-height: 1.35;">
+                                    <div>Min Order: <strong style="color: var(--dark-navy);">₹<span th:text="${ac.minOrderAmount}">299.00</span></strong></div>
+                                    <div>Max Savings: <strong style="color: #ea580c;">₹<span th:text="${ac.maxDiscountAmount}">150.00</span></strong></div>
+                                    <div style="color: #94a3b8; font-size: 0.75rem; margin-top: 0.2rem;">
+                                        Valid until <span th:text="${#temporals.format(ac.endDate, 'dd-MMM-yyyy')}">31-Dec-2026</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="border-top: 1px dashed #fed7aa; padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-sm" 
+                                        th:data-coupon="${ac.code}"
+                                        onclick="copyCouponCode(this, this.getAttribute('data-coupon'))"
+                                        style="background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-weight: 800; font-size: 0.75rem; padding: 0.3rem 0.6rem; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                                    📋 Copy
+                                </button>
+                                <a th:href="@{/checkout(applyCoupon=${ac.code})}" class="btn btn-sm"
+                                   style="background: #ea580c; color: white; border: none; font-weight: 800; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                    🛍️ Apply &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Addresses Management Box -->
+                <div class="profile-card-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <h2 style="font-size: 1.4rem; font-weight: 900; color: var(--dark-navy); margin: 0 0 0.25rem 0;">📍 Manage Delivery Addresses</h2>
+                            <p style="color: #64748b; font-size: 0.88rem; margin: 0;">Add and organize shipping destinations for seamless 1-click checkout.</p>
+                        </div>
+                        <span class="badge badge-primary" th:text="${profile.addresses != null ? profile.addresses.size() + ' Saved' : '0 Saved'}">0 Saved</span>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div th:if="${profile.addresses == null or profile.addresses.isEmpty()}" 
+                         style="padding: 2.5rem 1.5rem; text-align: center; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 14px; margin-bottom: 2rem;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏡</div>
+                        <h4 style="font-weight: 800; color: var(--dark-navy); margin: 0 0 0.25rem 0;">No Delivery Addresses Added</h4>
+                        <p style="color: #64748b; font-size: 0.88rem; margin: 0;">Add your home, office, or secondary delivery address below for quick ordering.</p>
+                    </div>
+
+                    <!-- Addresses List -->
+                    <div th:unless="${profile.addresses == null or profile.addresses.isEmpty()}" style="display: grid; gap: 1rem; margin-bottom: 2.25rem;">
+                        <div th:each="addr : ${profile.addresses}" class="address-item-card">
+                            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                                <div style="width: 42px; height: 42px; border-radius: 10px; background: #fff7ed; color: var(--brand-orange); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; border: 1px solid #fed7aa;">
+                                    📍
+                                </div>
+                                <div>
+                                    <div style="font-weight: 800; font-size: 0.98rem; color: var(--dark-navy); margin-bottom: 0.2rem;" 
+                                         th:text="${addr.houseNumber + ', ' + addr.streetName}">House &amp; Street</div>
+                                    <div style="font-size: 0.85rem; color: #475569; margin-bottom: 0.35rem;" 
+                                         th:text="${addr.colonyName + ', ' + addr.city + ', ' + addr.state}">Colony, City, State</div>
+                                    <div style="font-size: 0.78rem; font-weight: 700; color: #64748b;">
+                                        PINCODE: <span style="color: var(--dark-navy);" th:text="${addr.pincode}">560038</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <form th:action="@{/profile/address/delete/{id}(id=${addr.addressId})}" method="post" onsubmit="return confirm('Are you sure you want to remove this delivery address?');">
+                                    <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger); font-weight: 700; padding: 0.4rem 0.75rem;">
+                                        ✕ Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add New Address Form Section -->
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.75rem;">
+                        <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--dark-navy); margin: 0 0 1.25rem 0; display: flex; align-items: center; gap: 0.4rem;">
+                            <span>➕ Add New Shipping Address</span>
+                        </h3>
+
+                        <form th:action="@{/profile/address/add}" th:object="${newAddress}" method="post">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                <div>
+                                    <label class="custom-form-label">Flat / House No / Building *</label>
+                                    <input type="text" th:field="*{houseNumber}" required class="custom-form-input" placeholder="e.g. Apartment 402, Sunshine Towers">
+                                </div>
+                                <div>
+                                    <label class="custom-form-label">Street Name / Road *</label>
+                                    <input type="text" th:field="*{streetName}" required class="custom-form-input" placeholder="e.g. 100 Feet Road">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                <div>
+                                    <label class="custom-form-label">Colony / Area / Landmark *</label>
+                                    <input type="text" th:field="*{colonyName}" required class="custom-form-input" placeholder="e.g. Indiranagar">
+                                </div>
+                                <div>
+                                    <label class="custom-form-label">City *</label>
+                                    <input type="text" th:field="*{city}" required class="custom-form-input" placeholder="e.g. Bengaluru">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                                <div>
+                                    <label class="custom-form-label">State *</label>
+                                    <input type="text" th:field="*{state}" required class="custom-form-input" placeholder="e.g. Karnataka">
+                                </div>
+                                <div>
+                                    <label class="custom-form-label">Postal / Pincode *</label>
+                                    <input type="text" th:field="*{pincode}" required pattern="^[1-9][0-9]{5}$" class="custom-form-input" placeholder="6-digit Pincode (e.g. 560038)">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-orange">
+                                <span>✓ Save Address to Profile</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        function togglePassField(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.type = el.type === 'password' ? 'text' : 'password';
+            }
+        }
+
+        function copyCouponCode(btn, code) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(code).then(() => {
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '✓ Copied!';
+                    btn.style.background = '#dcfce7';
+                    btn.style.color = '#15803d';
+                    btn.style.borderColor = '#86efac';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.style.background = '#fff7ed';
+                        btn.style.color = '#c2410c';
+                        btn.style.borderColor = '#fed7aa';
+                    }, 2000);
+                });
+            } else {
+                const temp = document.createElement('input');
+                temp.value = code;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                btn.innerHTML = '✓ Copied!';
+                setTimeout(() => { btn.innerHTML = '📋 Copy Code'; }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>

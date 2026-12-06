@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Business Dashboard - EShoppingZone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .dashboard-container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-icon-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 0.35rem;
+        }
+
+        .kpi-val {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        .section-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-custom th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .table-custom td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+        .table-custom tr:hover td {
+            background: #fbfcfe;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="dashboard-container">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Page Top Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span class="badge badge-warning" style="margin-bottom: 0.4rem; font-weight: 800;">🏪 Merchant Operations</span>
+                <h1 style="font-weight: 900; font-size: 2rem; color: #0f172a; margin: 0; letter-spacing: -0.02em;">Store Performance & Business Dashboard</h1>
+                <p style="color: #64748b; font-size: 0.95rem; margin-top: 0.35rem; margin-bottom: 0;">
+                    Real-time sales analytics, order fulfillment status, inventory health, and customer return tracking.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                <a th:href="@{/merchant/products/add}" class="btn btn-primary" style="font-weight: 700; padding: 0.7rem 1.3rem;">
+                    + Add New Product
+                </a>
+                <a th:href="@{/merchant/orders}" class="btn btn-secondary" style="font-weight: 700; padding: 0.7rem 1.3rem;">
+                    📦 View All Orders
+                </a>
+            </div>
+        </div>
+
+        <!-- 1. KPI Stats Summary Cards (View total orders, sales, revenue, pending) -->
+        <div class="kpi-grid">
+            <!-- Total Orders -->
+            <div class="kpi-card">
+                <div class="kpi-icon-wrap" style="background: #eff6ff; color: #2563eb;">📦</div>
+                <div class="kpi-label">Total Orders</div>
+                <div class="kpi-val" th:text="${totalOrders}">0</div>
+                <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;">Lifetime customer orders</div>
+            </div>
+
+            <!-- Total Sales (Units) -->
+            <div class="kpi-card">
+                <div class="kpi-icon-wrap" style="background: #f0fdf4; color: #16a34a;">📈</div>
+                <div class="kpi-label">Total Units Sold</div>
+                <div class="kpi-val" th:text="${totalSalesUnits}">0</div>
+                <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;">Items fulfilled & in transit</div>
+            </div>
+
+            <!-- Total Revenue -->
+            <div class="kpi-card">
+                <div class="kpi-icon-wrap" style="background: #fff7ed; color: #ea580c;">💰</div>
+                <div class="kpi-label">Gross Revenue</div>
+                <div class="kpi-val" style="color: #ea580c;">₹<span th:text="${#numbers.formatDecimal(totalRevenue, 1, 2)}">0.00</span></div>
+                <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;">Processed & confirmed volume</div>
+            </div>
+
+            <!-- Pending Orders -->
+            <div class="kpi-card" style="border-left: 4px solid #f59e0b;">
+                <div class="kpi-icon-wrap" style="background: #fef3c7; color: #d97706;">⏳</div>
+                <div class="kpi-label">Pending Orders</div>
+                <div class="kpi-val" style="color: #d97706;" th:text="${pendingOrdersCount}">0</div>
+                <div style="font-size: 0.78rem; color: #b45309; margin-top: 0.35rem; font-weight: 600;">Requires acceptance/packing</div>
+            </div>
+
+            <!-- Active Returns -->
+            <div class="kpi-card">
+                <div class="kpi-icon-wrap" style="background: #fdf2f8; color: #db2777;">↩️</div>
+                <div class="kpi-label">Active Returns</div>
+                <div class="kpi-val" style="color: #db2777;" th:text="${pendingReturnsCount}">0</div>
+                <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;">Claims under review</div>
+            </div>
+
+            <!-- Low Stock Warnings -->
+            <div class="kpi-card" style="border-left: 4px solid #ef4444;">
+                <div class="kpi-icon-wrap" style="background: #fee2e2; color: #dc2626;">⚠️</div>
+                <div class="kpi-label">Low Stock Items</div>
+                <div class="kpi-val" style="color: #dc2626;" th:text="${lowStockProducts.size()}">0</div>
+                <div style="font-size: 0.78rem; color: #b91c1c; margin-top: 0.35rem; font-weight: 600;">Stock &lt; 10 units</div>
+            </div>
+        </div>
+
+        <!-- 2. Low-Stock Products & 1-Click Restock Card -->
+        <div class="section-card" th:if="${!lowStockProducts.isEmpty()}">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title" style="color: #dc2626;">
+                        <span>⚠️ Low Stock &amp; Depleted Inventory Alerts</span>
+                    </h2>
+                    <p style="color: #64748b; font-size: 0.88rem; margin: 0.25rem 0 0 0;">
+                        Replenish items immediately to avoid order rejections or stockouts on customer checkout.
+                    </p>
+                </div>
+                <span class="badge badge-danger" th:text="${lowStockProducts.size() + ' Products Need Restocking'}">0 Items</span>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Unit Price</th>
+                            <th>Current Stock</th>
+                            <th>Status</th>
+                            <th>Quick Restock Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${lowStockProducts}">
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.85rem;">
+                                    <img th:src="${p.image}" th:alt="${p.productName}" 
+                                         style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: #f1f5f9; border: 1px solid #e2e8f0;">
+                                    <div>
+                                        <div style="font-weight: 800; color: #0f172a;" th:text="${p.productName}">Product Name</div>
+                                        <div style="font-size: 0.75rem; color: #64748b;">ID #<span th:text="${p.productId}">1</span></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${p.category}">Electronics</td>
+                            <td style="font-weight: 700;">₹<span th:text="${p.price}">0.00</span></td>
+                            <td>
+                                <strong style="font-size: 1.1rem;" th:class="${p.stockQuantity <= 0 ? 'text-danger' : 'text-warning'}" th:text="${p.stockQuantity != null ? p.stockQuantity : 0}">0</strong> units
+                            </td>
+                            <td>
+                                <span th:if="${p.stockQuantity <= 0}" class="badge badge-danger" style="font-weight: 800;">OUT OF STOCK</span>
+                                <span th:if="${p.stockQuantity > 0 and p.stockQuantity < 10}" class="badge badge-warning" style="font-weight: 800;">LOW STOCK</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/merchant/products/{id}/restock(id=${p.productId})}" method="post" style="display: flex; gap: 0.4rem; align-items: center;">
+                                    <input type="number" name="quantity" value="25" min="1" max="500" class="form-control" style="width: 80px; padding: 0.4rem; font-size: 0.85rem; font-weight: 700; text-align: center;">
+                                    <button type="submit" class="btn btn-secondary btn-sm" style="font-weight: 800; background: #0f172a; color: #ffffff; padding: 0.45rem 0.85rem;">
+                                        + Restock
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Product Performance & Top Selling Analytics -->
+        <div class="section-card">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <span>🏆 Product Performance &amp; Top Sellers</span>
+                    </h2>
+                    <p style="color: #64748b; font-size: 0.88rem; margin: 0.25rem 0 0 0;">
+                        Analyze sales velocity, gross revenue contribution, and customer review satisfaction ratings.
+                    </p>
+                </div>
+                <a th:href="@{/merchant/products}" class="btn btn-secondary btn-sm" style="font-weight: 700;">
+                    Manage All Products &rarr;
+                </a>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Rank &amp; Product</th>
+                            <th>Category</th>
+                            <th>Unit Price</th>
+                            <th>In Stock</th>
+                            <th>Units Sold</th>
+                            <th>Total Revenue</th>
+                            <th>Customer Rating</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="perf, iter : ${productPerformance}">
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.85rem;">
+                                    <span style="font-weight: 900; font-size: 0.95rem; color: #94a3b8; width: 20px;" th:text="${iter.index + 1}">1</span>
+                                    <img th:src="${perf.image}" th:alt="${perf.productName}" 
+                                         style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: #f1f5f9; border: 1px solid #e2e8f0;">
+                                    <div>
+                                        <a th:href="@{/products/{id}(id=${perf.productId})}" target="_blank" style="font-weight: 800; color: #0f172a; text-decoration: none;" th:text="${perf.productName}">Product Name</a>
+                                        <div style="font-size: 0.75rem; color: #64748b;">Product #<span th:text="${perf.productId}">1</span></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${perf.category}">Category</td>
+                            <td style="font-weight: 700;">₹<span th:text="${perf.price}">0.00</span></td>
+                            <td>
+                                <span th:text="${perf.stockQuantity}">50</span> units
+                            </td>
+                            <td>
+                                <strong style="font-size: 1.05rem; color: #2563eb;" th:text="${perf.unitsSold}">0</strong> sold
+                            </td>
+                            <td>
+                                <strong style="font-size: 1.05rem; color: #16a34a;">₹<span th:text="${#numbers.formatDecimal(perf.totalRevenue, 1, 2)}">0.00</span></strong>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                    <span class="badge" style="background: #16a34a; color: white; font-weight: 800; font-size: 0.75rem;">
+                                        <span th:text="${#numbers.formatDecimal(perf.averageRating, 1, 1)}">4.5</span> ★
+                                    </span>
+                                    <span style="font-size: 0.75rem; color: #64748b;">(<span th:text="${perf.reviewCount}">12</span>)</span>
+                                </div>
+                            </td>
+                            <td>
+                                <a th:href="@{/merchant/products/edit/{id}(id=${perf.productId})}" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 0.35rem 0.75rem;">
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. Recent Orders Feed -->
+        <div class="section-card">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <span>📋 Recent Customer Orders</span>
+                    </h2>
+                    <p style="color: #64748b; font-size: 0.88rem; margin: 0.25rem 0 0 0;">
+                        Latest order submissions requiring preparation, packing, and dispatch.
+                    </p>
+                </div>
+                <a th:href="@{/merchant/orders}" class="btn btn-secondary btn-sm" style="font-weight: 700;">
+                    Go to Orders Management &rarr;
+                </a>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Items &amp; Details</th>
+                            <th>Total Amount</th>
+                            <th>Payment</th>
+                            <th>Order Status</th>
+                            <th>Quick Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ord : ${recentOrders}">
+                            <td>
+                                <a th:href="@{/orders/{id}(id=${ord.orderId})}" style="font-weight: 900; color: #ea580c; text-decoration: none;" th:text="'#' + ${ord.orderId}">#1001</a>
+                            </td>
+                            <td style="font-size: 0.85rem; color: #64748b;" th:text="${#temporals.format(ord.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                            <td>
+                                <div style="font-size: 0.88rem; font-weight: 700; color: #0f172a;">
+                                    <span th:text="${ord.totalQuantity}">1</span> item(s)
+                                </div>
+                                <div style="font-size: 0.78rem; color: #64748b; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" th:text="${ord.shippingAddress}">Shipping Destination</div>
+                            </td>
+                            <td style="font-weight: 800; color: #0f172a;">₹<span th:text="${ord.amountPaid}">0.00</span></td>
+                            <td>
+                                <span class="badge" th:classappend="${ord.paymentStatus == 'SUCCESS' ? 'badge-success' : 'badge-warning'}" th:text="${ord.paymentMode}">UPI</span>
+                            </td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${ord.orderStatus == 'DELIVERED' ? 'badge-success' : (ord.orderStatus == 'CANCELLED' ? 'badge-danger' : (ord.orderStatus == 'PROCESSING' or ord.orderStatus == 'PACKED' ? 'badge-primary' : 'badge-warning'))}"
+                                      th:text="${ord.orderStatus}">CONFIRMED</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.35rem;">
+                                    <!-- Accept -->
+                                    <form th:if="${ord.orderStatus == 'CREATED' or ord.orderStatus == 'CONFIRMED'}" th:action="@{/merchant/orders/{id}/action(id=${ord.orderId})}" method="post">
+                                        <input type="hidden" name="action" value="ACCEPT">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; padding: 0.3rem 0.65rem; background: #16a34a; border-color: #16a34a;">
+                                            ✓ Accept
+                                        </button>
+                                    </form>
+
+                                    <!-- Pack -->
+                                    <form th:if="${ord.orderStatus == 'PROCESSING'}" th:action="@{/merchant/orders/{id}/action(id=${ord.orderId})}" method="post">
+                                        <input type="hidden" name="action" value="PACK">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; padding: 0.3rem 0.65rem; background: #2563eb; border-color: #2563eb;">
+                                            📦 Pack
+                                        </button>
+                                    </form>
+
+                                    <!-- Ready for pickup -->
+                                    <form th:if="${ord.orderStatus == 'PACKED'}" th:action="@{/merchant/orders/{id}/action(id=${ord.orderId})}" method="post">
+                                        <input type="hidden" name="action" value="READY_FOR_PICKUP">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; padding: 0.3rem 0.65rem; background: #7c3aed; border-color: #7c3aed;">
+                                            🚚 Pickup Ready
+                                        </button>
+                                    </form>
+
+                                    <a th:href="@{/orders/{id}(id=${ord.orderId})}" class="btn btn-outline btn-sm" style="font-weight: 700; padding: 0.3rem 0.65rem;">
+                                        Details
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

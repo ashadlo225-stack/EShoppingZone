@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<div th:fragment="adminNav(activeTab)" style="margin-bottom: 2rem;">
+    <!-- Admin Hero Banner -->
+    <div style="background: linear-gradient(135deg, #172033 0%, #1e293b 100%); border-radius: var(--radius-md); padding: 1.5rem 1.75rem; color: white; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+        <div>
+            <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255, 107, 0, 0.15); border: 1px solid rgba(255, 107, 0, 0.3); color: #FF8A2B; padding: 0.2rem 0.65rem; border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.4rem;">
+                <span>🛡️ Executive Command Center</span>
+            </div>
+            <h1 style="font-weight: 800; font-size: 1.6rem; margin: 0; color: #ffffff;">EShopping<span style="color: #FF6B00;">Zone</span> Administrator Portal</h1>
+            <p style="color: #94a3b8; font-size: 0.88rem; margin: 0.25rem 0 0 0;">Unified governance for accounts, catalog inventory, orders, payments, reports & cluster health.</p>
+        </div>
+        <div style="display: flex; gap: 0.65rem; align-items: center;">
+            <a th:href="@{/admin/profile}" class="btn btn-secondary btn-sm" style="font-weight: 600; background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.2);">
+                👤 Admin Profile
+            </a>
+            <a th:href="@{/logout}" class="btn btn-secondary btn-sm" style="font-weight: 600; background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.2);">
+                Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Admin Navigation Tabs -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.5rem 0.65rem; box-shadow: var(--shadow-xs); display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none;">
+        <a th:href="@{/admin/dashboard}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'dashboard'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>📊 Dashboard</span>
+        </a>
+        <a th:href="@{/admin/users}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'users' or activeTab == 'customers' or activeTab == 'merchants' or activeTab == 'delivery-agents'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>👥 Users &amp; Roles</span>
+        </a>
+        <a th:href="@{/admin/products}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'products'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>📦 Products &amp; Stock</span>
+        </a>
+        <a th:href="@{/admin/orders}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'orders' or activeTab == 'payments'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>📋 Orders &amp; Deliveries</span>
+        </a>
+        <a th:href="@{/admin/categories}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'categories'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>🗂️ Categories</span>
+        </a>
+        <a th:href="@{/admin/coupons}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'coupons'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>🎟️ Coupons</span>
+        </a>
+        <a th:href="@{/admin/reports}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'reports'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>📑 Reports</span>
+        </a>
+        <a th:href="@{/admin/tickets}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'tickets'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>🎫 Support Desk</span>
+        </a>
+        <a th:href="@{/admin/audit-logs}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'audit-logs'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>🛡️ Audit Logs</span>
+        </a>
+        <a th:href="@{/admin/profile}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s ease;"
+           th:styleappend="${activeTab == 'profile'} ? 'background: var(--primary); color: white; font-weight: 700; box-shadow: var(--shadow-orange);' : 'background: transparent; color: var(--text-main);'">
+            <span>👤 Profile</span>
+        </a>
+    </div>
+</div>
+</body>
+</html>

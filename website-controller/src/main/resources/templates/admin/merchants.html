@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Partners - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('merchants')}"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+            <div>
+                <h2 style="font-weight: 800; font-size: 1.35rem; color: var(--gray-900); margin: 0;">Merchant Partners & Applications</h2>
+                <p style="color: var(--gray-500); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Review merchant registrations, approve onboarding applications, and moderate seller permissions.</p>
+            </div>
+            
+            <form th:action="@{/admin/merchants}" method="get" style="display: flex; gap: 0.5rem;">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Search merchant name, business, email..." 
+                       style="padding: 0.55rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.85rem; width: 280px;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.55rem 1rem; font-size: 0.85rem; font-weight: 700;">Search</button>
+            </form>
+        </div>
+
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;">
+            <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+                    <tr>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">ID</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Merchant / Store</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Mobile</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Approval</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Account Status</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${merchants == null or merchants.isEmpty()}">
+                        <td colspan="6" style="padding: 2.5rem; text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+                            No merchant accounts found.
+                        </td>
+                    </tr>
+                    <tr th:each="m : ${merchants}" style="border-bottom: 1px solid var(--gray-100);">
+                        <td style="padding: 1rem 1.25rem; font-weight: 700; color: var(--gray-900);" th:text="'#' + ${m.profileId}">#1</td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="width: 36px; height: 36px; border-radius: 50%; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;">
+                                    <span th:text="${m.fullName != null and !m.fullName.isBlank() ? #strings.toUpperCase(#strings.substring(m.fullName, 0, 1)) : 'M'}">M</span>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 800; color: var(--gray-900);" th:text="${m.fullName}">Merchant Store</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-500);" th:text="${m.email}">merchant@example.com</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray-700);" th:text="${m.mobileNumber}">9876543211</td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <span class="badge"
+                                  th:classappend="${m.approvalStatus == 'APPROVED' ? 'badge-success' : (m.approvalStatus == 'REJECTED' ? 'badge-danger' : 'badge-warning')}"
+                                  th:text="${m.approvalStatus != null ? m.approvalStatus : 'APPROVED'}">APPROVED</span>
+                        </td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <span class="badge" 
+                                  th:classappend="${m.accountStatus == 'ACTIVE' ? 'badge-success' : 'badge-danger'}"
+                                  th:text="${m.accountStatus != null ? m.accountStatus : 'ACTIVE'}">ACTIVE</span>
+                        </td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                                <a th:href="@{'/admin/merchants/' + ${m.profileId}}" class="btn btn-secondary btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">Details</a>
+
+                                <form th:if="${m.approvalStatus != 'APPROVED'}" th:action="@{'/admin/merchants/' + ${m.profileId} + '/approve'}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm" style="background: #10b981; color: white; padding: 0.35rem 0.65rem; font-size: 0.8rem; border: none; border-radius: var(--radius-xs);">Approve</button>
+                                </form>
+
+                                <form th:if="${m.approvalStatus != 'REJECTED'}" th:action="@{'/admin/merchants/' + ${m.profileId} + '/reject'}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm" style="background: #ef4444; color: white; padding: 0.35rem 0.65rem; font-size: 0.8rem; border: none; border-radius: var(--radius-xs);" onclick="return confirm('Reject this merchant?');">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 Access Denied - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 4rem 1.5rem; text-align: center;">
+        <div style="max-width: 500px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 2.5rem; box-shadow: var(--shadow-md);">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem;">🚫</div>
+            <h1 style="font-weight: 800; font-size: 1.75rem; color: var(--gray-900); margin: 0 0 0.5rem 0;">403 - Access Denied</h1>
+            <p style="color: var(--gray-600); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem;">
+                You do not have administrative privileges to view or perform operations on this page. Administrative access is restricted to verified System Administrators.
+            </p>
+            <div style="display: flex; gap: 0.75rem; justify-content: center;">
+                <a th:href="@{/products}" class="btn btn-secondary">Return to Marketplace</a>
+                <a th:href="@{/admin/login}" class="btn btn-primary">Admin Sign In</a>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

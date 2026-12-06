@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Fleet & Logistics - EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('delivery-agents')}"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+            <div>
+                <h2 style="font-weight: 800; font-size: 1.35rem; color: var(--gray-900); margin: 0;">Delivery Fleet & Logistics Dispatch</h2>
+                <p style="color: var(--gray-500); font-size: 0.85rem; margin: 0.2rem 0 0 0;">Manage delivery agents, assign route orders, and monitor active courier fulfillment.</p>
+            </div>
+            
+            <form th:action="@{/admin/delivery-agents}" method="get" style="display: flex; gap: 0.5rem;">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Search agent name, email, phone..." 
+                       style="padding: 0.55rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.85rem; width: 280px;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.55rem 1rem; font-size: 0.85rem; font-weight: 700;">Search</button>
+            </form>
+        </div>
+
+        <div style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;">
+            <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+                    <tr>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">ID</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Agent Name</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Mobile Number</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Status</th>
+                        <th style="padding: 1rem 1.25rem; font-size: 0.8rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${deliveryAgents == null or deliveryAgents.isEmpty()}">
+                        <td colspan="5" style="padding: 2.5rem; text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+                            No delivery agents found.
+                        </td>
+                    </tr>
+                    <tr th:each="d : ${deliveryAgents}" style="border-bottom: 1px solid var(--gray-100);">
+                        <td style="padding: 1rem 1.25rem; font-weight: 700; color: var(--gray-900);" th:text="'#' + ${d.profileId}">#1</td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="width: 36px; height: 36px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;">
+                                    <span th:text="${d.fullName != null and !d.fullName.isBlank() ? #strings.toUpperCase(#strings.substring(d.fullName, 0, 1)) : 'D'}">D</span>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 800; color: var(--gray-900);" th:text="${d.fullName}">Delivery Agent</div>
+                                    <div style="font-size: 0.8rem; color: var(--gray-500);" th:text="${d.email}">delivery@example.com</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--gray-700);" th:text="${d.mobileNumber}">9876543212</td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <span class="badge" 
+                                  th:classappend="${d.accountStatus == 'ACTIVE' ? 'badge-success' : 'badge-danger'}"
+                                  th:text="${d.accountStatus != null ? d.accountStatus : 'ACTIVE'}">ACTIVE</span>
+                        </td>
+                        <td style="padding: 1rem 1.25rem;">
+                            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                                <form th:if="${d.accountStatus != 'ACTIVE'}" th:action="@{'/admin/customers/' + ${d.profileId} + '/activate'}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm" style="background: #10b981; color: white; padding: 0.35rem 0.65rem; font-size: 0.8rem; border: none; border-radius: var(--radius-xs);">Activate</button>
+                                </form>
+                                <form th:if="${d.accountStatus == 'ACTIVE'}" th:action="@{'/admin/customers/' + ${d.profileId} + '/deactivate'}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm" style="background: #f59e0b; color: white; padding: 0.35rem 0.65rem; font-size: 0.8rem; border: none; border-radius: var(--radius-xs);">Deactivate</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

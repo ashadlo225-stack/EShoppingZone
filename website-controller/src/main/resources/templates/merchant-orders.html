@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Order Management - EShoppingZone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .orders-page-container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .tabs-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.15rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #64748B !important;
+            text-decoration: none;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            background: transparent;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-btn:hover {
+            color: #FF6B00 !important;
+            background: #FFF7ED;
+        }
+        .tab-btn.active {
+            color: #FF6B00 !important;
+            background: #FFFFFF !important;
+            border-bottom: 3px solid #FF6B00 !important;
+            box-shadow: none !important;
+        }
+
+        .tab-counter {
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 0.15rem 0.55rem;
+            border-radius: 9999px;
+            background: #F1F5F9;
+            color: #475569;
+        }
+        .tab-btn.active .tab-counter {
+            background: #FF6B00 !important;
+            color: #FFFFFF !important;
+        }
+
+        .orders-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-custom th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.95rem 1.15rem;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .table-custom td {
+            padding: 1.15rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+        .table-custom tr:hover td {
+            background: #fbfcfe;
+        }
+
+        .order-id-badge {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #ea580c;
+            text-decoration: none;
+            letter-spacing: -0.01em;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="orders-page-container">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Page Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span class="badge badge-warning" style="margin-bottom: 0.4rem; font-weight: 800;">📦 Merchant Fulfillment</span>
+                <h1 style="font-weight: 900; font-size: 1.95rem; color: #0f172a; margin: 0; letter-spacing: -0.02em;">Order Processing &amp; Management</h1>
+                <p style="color: #64748b; font-size: 0.95rem; margin-top: 0.35rem; margin-bottom: 0;">
+                    Accept new incoming orders, pack products, prepare dispatches for pickup, and review completed orders.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <a th:href="@{/merchant/dashboard}" class="btn btn-secondary btn-sm" style="font-weight: 700;">
+                    📊 Dashboard
+                </a>
+                <a th:href="@{/merchant/orders/completed}" class="btn btn-secondary btn-sm" style="font-weight: 700;">
+                    ✓ Completed Orders
+                </a>
+                <a th:href="@{/merchant/orders/cancelled}" class="btn btn-secondary btn-sm" style="font-weight: 700;">
+                    ✕ Cancelled Orders
+                </a>
+                <a th:href="@{/merchant/returns}" class="btn btn-secondary btn-sm" style="font-weight: 700;">
+                    ↩️ Returns Desk
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="tabs-header">
+            <a th:href="@{/merchant/orders(tab='ALL')}" class="tab-btn" th:classappend="${currentTab == 'ALL' ? 'active' : ''}">
+                <span>All Orders</span>
+                <span class="tab-counter" th:text="${countAll}">0</span>
+            </a>
+            <a th:href="@{/merchant/orders(tab='PENDING')}" class="tab-btn" th:classappend="${currentTab == 'PENDING' ? 'active' : ''}">
+                <span>⏳ Pending / To Accept</span>
+                <span class="tab-counter" th:text="${countPending}">0</span>
+            </a>
+            <a th:href="@{/merchant/orders(tab='PROCESSING')}" class="tab-btn" th:classappend="${currentTab == 'PROCESSING' ? 'active' : ''}">
+                <span>📦 Processing &amp; Packing</span>
+                <span class="tab-counter" th:text="${countProcessing}">0</span>
+            </a>
+            <a th:href="@{/merchant/orders(tab='READY_FOR_PICKUP')}" class="tab-btn" th:classappend="${currentTab == 'READY_FOR_PICKUP' ? 'active' : ''}">
+                <span>🚚 Ready for Pickup / Shipped</span>
+                <span class="tab-counter" th:text="${countReadyPickup}">0</span>
+            </a>
+            <a th:href="@{/merchant/orders(tab='COMPLETED')}" class="tab-btn" th:classappend="${currentTab == 'COMPLETED' ? 'active' : ''}">
+                <span>✓ Completed (Delivered)</span>
+                <span class="tab-counter" th:text="${countCompleted}">0</span>
+            </a>
+            <a th:href="@{/merchant/orders(tab='CANCELLED')}" class="tab-btn" th:classappend="${currentTab == 'CANCELLED' ? 'active' : ''}">
+                <span>✕ Cancelled / Rejected</span>
+                <span class="tab-counter" th:text="${countCancelled}">0</span>
+            </a>
+        </div>
+
+        <!-- Orders Table Card -->
+        <div class="orders-card">
+            <div th:if="${orders.isEmpty()}" style="text-align: center; padding: 4rem 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
+                <h3 style="font-weight: 800; color: #0f172a; margin: 0 0 0.5rem 0;">No Orders in This Category</h3>
+                <p style="color: #64748b; font-size: 0.95rem; margin: 0;">No customer orders currently match the selected status filter.</p>
+            </div>
+
+            <div th:if="${!orders.isEmpty()}" style="overflow-x: auto;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Order Details</th>
+                            <th>Customer &amp; Shipping Address</th>
+                            <th>Items &amp; Quantity</th>
+                            <th>Total Amount</th>
+                            <th>Payment Status</th>
+                            <th>Fulfillment Status</th>
+                            <th style="text-align: right;">Merchant Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="order : ${orders}">
+                            <!-- Order ID & Date -->
+                            <td>
+                                <a th:href="@{/orders/{id}(id=${order.orderId})}" class="order-id-badge" th:text="'#' + ${order.orderId}">#1001</a>
+                                <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.2rem;" th:text="${#temporals.format(order.orderDate, 'dd-MMM-yyyy, HH:mm')}">Date</div>
+                                <a th:href="@{/orders/{id}/invoice(id=${order.orderId})}" target="_blank" style="font-size: 0.75rem; color: #2563eb; font-weight: 700; text-decoration: none; display: inline-block; margin-top: 0.25rem;">
+                                    📄 Tax Invoice &rarr;
+                                </a>
+                            </td>
+
+                            <!-- Customer Destination -->
+                            <td>
+                                <div style="font-size: 0.85rem; font-weight: 700; color: #0f172a;">Customer ID #<span th:text="${order.customerId}">1</span></div>
+                                <div style="font-size: 0.8rem; color: #64748b; max-width: 240px; margin-top: 0.2rem; line-height: 1.4;" th:text="${order.shippingAddress}">Address details</div>
+                            </td>
+
+                            <!-- Items Summary -->
+                            <td>
+                                <div style="font-weight: 800; color: #0f172a;">
+                                    <span th:text="${order.totalQuantity}">1</span> Total Item(s)
+                                </div>
+                                <div th:if="${order.orderItems != null and !order.orderItems.isEmpty()}" style="margin-top: 0.35rem; display: flex; flex-direction: column; gap: 0.25rem;">
+                                    <div th:each="item : ${order.orderItems}" style="font-size: 0.78rem; color: #475569; display: flex; align-items: center; gap: 0.4rem;">
+                                        <img th:src="${item.productImage}" style="width: 20px; height: 20px; border-radius: 4px; object-fit: cover;">
+                                        <span style="font-weight: 600;" th:text="${item.productName}">Item</span>
+                                        <span style="color: #94a3b8;">&times; <span th:text="${item.quantity}">1</span></span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Amount -->
+                            <td style="font-weight: 900; font-size: 1.05rem; color: #0f172a;">
+                                ₹<span th:text="${order.amountPaid}">0.00</span>
+                            </td>
+
+                            <!-- Payment -->
+                            <td>
+                                <span class="badge" th:classappend="${order.paymentStatus == 'SUCCESS' ? 'badge-success' : (order.paymentStatus == 'REFUNDED' ? 'badge-warning' : 'badge-secondary')}" th:text="${order.paymentStatus}">SUCCESS</span>
+                                <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.2rem;" th:text="${order.paymentMode}">UPI</div>
+                            </td>
+
+                            <!-- Status Badge -->
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${order.orderStatus == 'DELIVERED' ? 'badge-success' : (order.orderStatus == 'CANCELLED' ? 'badge-danger' : (order.orderStatus == 'PROCESSING' or order.orderStatus == 'PACKED' ? 'badge-primary' : (order.orderStatus == 'READY_FOR_PICKUP' ? 'badge-info' : 'badge-warning')))}"
+                                      th:text="${order.orderStatus}">CONFIRMED</span>
+                            </td>
+
+                            <!-- Actions -->
+                            <td style="text-align: right;">
+                                <div style="display: flex; gap: 0.4rem; justify-content: flex-end; flex-wrap: wrap;">
+                                    
+                                    <!-- 1. Accept Order Button -->
+                                    <form th:if="${order.orderStatus == 'CREATED' or order.orderStatus == 'CONFIRMED'}" th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" method="post">
+                                        <input type="hidden" name="action" value="ACCEPT">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; background: #16a34a; border-color: #16a34a; padding: 0.4rem 0.8rem;">
+                                            ✓ Accept Order
+                                        </button>
+                                    </form>
+
+                                    <!-- 2. Process Order Button -->
+                                    <form th:if="${order.orderStatus == 'CREATED' or order.orderStatus == 'CONFIRMED'}" th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" method="post">
+                                        <input type="hidden" name="action" value="PROCESS">
+                                        <button type="submit" class="btn btn-secondary btn-sm" style="font-weight: 800; padding: 0.4rem 0.8rem;">
+                                            ⚙️ Process
+                                        </button>
+                                    </form>
+
+                                    <!-- 3. Pack Product Button -->
+                                    <form th:if="${order.orderStatus == 'PROCESSING'}" th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" method="post">
+                                        <input type="hidden" name="action" value="PACK">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; background: #2563eb; border-color: #2563eb; padding: 0.4rem 0.8rem;">
+                                            📦 Pack Product
+                                        </button>
+                                    </form>
+
+                                    <!-- 4. Mark Ready for Pickup Button -->
+                                    <form th:if="${order.orderStatus == 'PACKED'}" th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" method="post">
+                                        <input type="hidden" name="action" value="READY_FOR_PICKUP">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 800; background: #7c3aed; border-color: #7c3aed; padding: 0.4rem 0.8rem;">
+                                            🚚 Ready for Pickup
+                                        </button>
+                                    </form>
+
+                                    <!-- 5. Reject Order Direct Form (Always works with confirmation prompt) -->
+                                    <form th:if="${order.orderStatus != 'DELIVERED' and order.orderStatus != 'CANCELLED' and order.orderStatus != 'REFUNDED'}" 
+                                          th:action="@{/merchant/orders/{id}/action(id=${order.orderId})}" 
+                                          method="post" 
+                                          onsubmit="return handleRejectOrderSubmit(event, this, [[${order.orderId}]]);"
+                                          style="display: inline-block; margin: 0;">
+                                        <input type="hidden" name="action" value="REJECT">
+                                        <input type="hidden" name="reason" value="Out of stock / Merchant rejected">
+                                        <input type="hidden" name="returnUrl" th:value="${'/merchant/orders?tab=' + currentTab}">
+                                        <button type="submit" 
+                                                class="btn btn-outline btn-sm" 
+                                                style="color: #dc2626; border-color: #fca5a5; font-weight: 700; padding: 0.4rem 0.8rem; background: #fff; cursor: pointer;">
+                                            ✕ Reject
+                                        </button>
+                                    </form>
+
+                                    <!-- Details link -->
+                                    <a th:href="@{/merchant/orders/{id}(id=${order.orderId})}" class="btn btn-secondary btn-sm" style="font-weight: 700; padding: 0.4rem 0.8rem;">
+                                        Details &rarr;
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${pagedOrders.totalPages > 1}" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+                <div style="font-size: 0.85rem; color: #64748b;">
+                    Page <strong th:text="${pagedOrders.page}">1</strong> of <strong th:text="${pagedOrders.totalPages}">1</strong>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a th:if="${pagedOrders.hasPrevious}" th:href="@{/merchant/orders(tab=${currentTab}, page=${pagedOrders.page - 1})}" class="btn btn-outline btn-sm">Previous</a>
+                    <a th:if="${pagedOrders.hasNext}" th:href="@{/merchant/orders(tab=${currentTab}, page=${pagedOrders.page + 1})}" class="btn btn-outline btn-sm">Next</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        function handleRejectOrderSubmit(event, form, orderId) {
+            event.preventDefault();
+            const reason = prompt("Reject Order #" + orderId + "\n\nPlease enter the reason for rejection (Stock will be restocked and customer payment refunded):", "Item out of stock / unable to fulfill");
+            if (reason !== null) {
+                const finalReason = reason.trim() ? reason.trim() : "Item out of stock / Merchant rejected";
+                const reasonInput = form.querySelector('input[name="reason"]');
+                if (reasonInput) reasonInput.value = finalReason;
+                form.submit();
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<div th:fragment="pagination(pagedData, baseUrl)" th:if="${pagedData != null and pagedData.totalPages > 1}" 
+     style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; padding: 1rem 1.25rem; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm);">
+    
+    <!-- Info Counter -->
+    <div style="font-size: 0.85rem; color: var(--gray-600);">
+        Showing <strong style="color: var(--gray-900);" th:text="${pagedData.startItem}">1</strong>
+        to <strong style="color: var(--gray-900);" th:text="${pagedData.endItem}">10</strong>
+        of <strong style="color: var(--gray-900);" th:text="${pagedData.totalElements}">24</strong> records
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div style="display: flex; gap: 0.35rem; align-items: center;">
+        <!-- Previous Button -->
+        <a th:if="${pagedData.hasPrevious}" 
+           th:href="@{${baseUrl}(page=${pagedData.page - 1}, size=${pagedData.size}, keyword=${param.keyword}, category=${param.category}, role=${param.role}, status=${param.status}, minPrice=${param.minPrice}, maxPrice=${param.maxPrice})}"
+           class="btn btn-secondary btn-sm" 
+           style="padding: 0.4rem 0.75rem; font-size: 0.8rem; font-weight: 700; border-radius: var(--radius-sm);">
+            &larr; Prev
+        </a>
+        <span th:unless="${pagedData.hasPrevious}" 
+              class="btn btn-secondary btn-sm" 
+              style="padding: 0.4rem 0.75rem; font-size: 0.8rem; font-weight: 600; opacity: 0.5; cursor: not-allowed; border-radius: var(--radius-sm);">
+            &larr; Prev
+        </span>
+
+        <!-- Page Numbers List -->
+        <th:block th:each="pageNum : ${#numbers.sequence(1, pagedData.totalPages)}">
+            <!-- Render if close to current page or edges -->
+            <a th:if="${pageNum == pagedData.page}"
+               href="javascript:void(0)"
+               style="padding: 0.4rem 0.8rem; font-size: 0.82rem; font-weight: 800; border-radius: var(--radius-sm); background: var(--primary); color: white; border: 1px solid var(--primary); box-shadow: 0 2px 6px var(--primary-glow); text-decoration: none;"
+               th:text="${pageNum}">1</a>
+
+            <a th:if="${pageNum != pagedData.page and (pageNum <= 3 or pageNum >= pagedData.totalPages - 2 or (pageNum >= pagedData.page - 1 and pageNum <= pagedData.page + 1))}"
+               th:href="@{${baseUrl}(page=${pageNum}, size=${pagedData.size}, keyword=${param.keyword}, category=${param.category}, role=${param.role}, status=${param.status}, minPrice=${param.minPrice}, maxPrice=${param.maxPrice})}"
+               style="padding: 0.4rem 0.8rem; font-size: 0.82rem; font-weight: 600; border-radius: var(--radius-sm); background: var(--gray-50); color: var(--gray-700); border: 1px solid var(--gray-300); text-decoration: none; transition: all 0.15s ease;"
+               th:text="${pageNum}">2</a>
+
+            <!-- Ellipsis for large page ranges -->
+            <span th:if="${pageNum == 4 and pagedData.page > 5}" 
+                  style="padding: 0 0.35rem; color: var(--gray-400); font-weight: 700;">...</span>
+            <span th:if="${pageNum == pagedData.totalPages - 3 and pagedData.page < pagedData.totalPages - 4}" 
+                  style="padding: 0 0.35rem; color: var(--gray-400); font-weight: 700;">...</span>
+        </th:block>
+
+        <!-- Next Button -->
+        <a th:if="${pagedData.hasNext}" 
+           th:href="@{${baseUrl}(page=${pagedData.page + 1}, size=${pagedData.size}, keyword=${param.keyword}, category=${param.category}, role=${param.role}, status=${param.status}, minPrice=${param.minPrice}, maxPrice=${param.maxPrice})}"
+           class="btn btn-secondary btn-sm" 
+           style="padding: 0.4rem 0.75rem; font-size: 0.8rem; font-weight: 700; border-radius: var(--radius-sm);">
+            Next &rarr;
+        </a>
+        <span th:unless="${pagedData.hasNext}" 
+              class="btn btn-secondary btn-sm" 
+              style="padding: 0.4rem 0.75rem; font-size: 0.8rem; font-weight: 600; opacity: 0.5; cursor: not-allowed; border-radius: var(--radius-sm);">
+            Next &rarr;
+        </span>
+    </div>
+</div>
+</body>
+</html>

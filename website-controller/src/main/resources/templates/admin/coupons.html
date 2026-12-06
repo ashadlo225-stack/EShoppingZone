@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coupons &amp; Discounts Management - EShoppingZone Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-orange: #FF6A00;
+            --brand-orange-hover: #e55e00;
+            --dark-navy: #172033;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .coupon-code-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #fff7ed;
+            border: 1.5px dashed #f97316;
+            color: #c2410c;
+            padding: 0.3rem 0.65rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+        }
+
+        .usage-bar-track {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 0.35rem;
+        }
+
+        .usage-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            border-radius: 9999px;
+        }
+
+        .btn-action-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+            background: var(--white);
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .btn-action-icon:hover {
+            border-color: var(--brand-orange);
+            color: var(--brand-orange);
+            transform: translateY(-1px);
+        }
+
+        .btn-action-icon.danger:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: #fef2f2;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1; padding: 2rem 1.5rem;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div th:replace="~{admin/admin-nav :: adminNav('coupons')}"></div>
+
+        <!-- Page Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+            <div>
+                <h2 style="font-weight: 800; font-size: 1.4rem; color: var(--gray-900); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>🎟️ Coupon &amp; Discount Management</span>
+                </h2>
+                <p style="color: var(--gray-500); font-size: 0.88rem; margin: 0.2rem 0 0 0;">
+                    Create, configure, monitor redemptions, and control discount promotional vouchers for customers.
+                </p>
+            </div>
+            
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <form th:action="@{/admin/coupons}" method="get" style="display: flex; gap: 0.5rem;">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Search code, coupon name..." 
+                           style="padding: 0.55rem 1rem; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 0.85rem; width: 240px;">
+                    <button type="submit" class="btn btn-secondary" style="padding: 0.55rem 1rem; font-size: 0.85rem; font-weight: 700;">Search</button>
+                </form>
+                <a th:href="@{/admin/coupons/new}" class="btn btn-primary" style="padding: 0.55rem 1.25rem; font-size: 0.85rem; font-weight: 800; background: var(--brand-orange); border-color: var(--brand-orange); display: inline-flex; align-items: center; gap: 0.4rem;">
+                    <span>➕ Create New Coupon</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${coupons == null or coupons.isEmpty()}" 
+             style="text-align: center; padding: 4rem 1.5rem; background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm);">
+            <div style="font-size: 3rem; margin-bottom: 0.75rem;">🎟️</div>
+            <h3 style="font-weight: 700; color: var(--gray-800); margin-bottom: 0.4rem;">No Coupons Found</h3>
+            <p style="color: var(--gray-500); font-size: 0.9rem; margin-bottom: 1.5rem;">There are no discount vouchers registered matching your criteria.</p>
+            <a th:href="@{/admin/coupons/new}" class="btn btn-primary" style="font-weight: 700;">+ Create Your First Coupon</a>
+        </div>
+
+        <!-- Coupons Table -->
+        <div th:unless="${coupons == null or coupons.isEmpty()}" 
+             style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;">
+            <div class="table-responsive">
+                <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: var(--gray-50); border-bottom: 1px solid var(--gray-200);">
+                        <tr>
+                            <th style="padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 800; color: var(--gray-600); text-transform: uppercase;">Coupon Code</th>
+                            <th style="padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 800; color: var(--gray-600); text-transform: uppercase;">Offer Name</th>
+                            <th style="padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 800; color: var(--gray-600); text-transform: uppercase;">Discount %</th>
+                            <th style="padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 800; color: var(--gray-600); text-transform: uppercase;">Order Rules</th>
+                            <th style="padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 800; color: var(--gray-600); text-transform: uppercase;">Validity Period</th>
+                            <th style="padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 800; color: var(--gray-600); text-transform: uppercase;">Redemptions</th>
+                            <th style="padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 800; color: var(--gray-600); text-transform: uppercase;">Status</th>
+                            <th style="padding: 1rem 1.1rem; font-size: 0.78rem; font-weight: 800; color: var(--gray-600); text-transform: uppercase; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${coupons}" style="border-bottom: 1px solid var(--gray-100);">
+                            <!-- Code -->
+                            <td style="padding: 1rem 1.1rem;">
+                                <span class="coupon-code-pill" th:text="${c.code}">SUMMER25</span>
+                            </td>
+
+                            <!-- Name -->
+                            <td style="padding: 1rem 1.1rem;">
+                                <div style="font-weight: 700; color: var(--gray-900); font-size: 0.92rem;" th:text="${c.name}">Summer Sale</div>
+                                <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.15rem;">
+                                    Max per customer: <strong style="color: var(--gray-700);" th:text="${c.perCustomerLimit}">1</strong> use(s)
+                                </div>
+                            </td>
+
+                            <!-- Discount % -->
+                            <td style="padding: 1rem 1.1rem;">
+                                <span style="font-size: 1.1rem; font-weight: 900; color: #16a34a;" th:text="${c.discountPercentage + '%'}">15%</span>
+                                <div style="font-size: 0.72rem; font-weight: 700; color: var(--gray-500);">PERCENTAGE</div>
+                            </td>
+
+                            <!-- Rules (Min order & Max cap) -->
+                            <td style="padding: 1rem 1.1rem; font-size: 0.84rem;">
+                                <div>Min Order: <strong style="color: var(--gray-800);">₹<span th:text="${c.minOrderAmount}">0.00</span></strong></div>
+                                <div style="color: var(--gray-500); font-size: 0.78rem; margin-top: 0.15rem;">
+                                    Cap: <strong style="color: #ea580c;">₹<span th:text="${c.maxDiscountAmount}">200.00</span></strong> max
+                                </div>
+                            </td>
+
+                            <!-- Validity Window -->
+                            <td style="padding: 1rem 1.1rem; font-size: 0.8rem; line-height: 1.35;">
+                                <div style="color: var(--gray-700); font-weight: 600;">
+                                    From: <span th:text="${#temporals.format(c.startDate, 'dd-MMM-yyyy')}">01-Jan-2026</span>
+                                </div>
+                                <div style="color: var(--gray-500);">
+                                    To: <span th:text="${#temporals.format(c.endDate, 'dd-MMM-yyyy')}">31-Dec-2026</span>
+                                </div>
+                            </td>
+
+                            <!-- Redemptions Progress -->
+                            <td style="padding: 1rem 1.1rem; min-width: 140px;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--gray-700);">
+                                    <span><span th:text="${c.usedCount}">0</span> / <span th:text="${c.usageLimit}">100</span></span>
+                                    <span th:text="${#numbers.formatDecimal((c.usedCount * 100.0) / (c.usageLimit > 0 ? c.usageLimit : 1), 0, 0) + '%'}">0%</span>
+                                </div>
+                                <div class="usage-bar-track">
+                                    <div class="usage-bar-fill" 
+                                         th:style="'width: ' + ${#numbers.formatDecimal((c.usedCount * 100.0) / (c.usageLimit > 0 ? c.usageLimit : 1), 0, 0)} + '%;'"></div>
+                                </div>
+                            </td>
+
+                            <!-- Status Badge -->
+                            <td style="padding: 1rem 1.1rem;">
+                                <span th:if="${!c.active}" 
+                                      style="background: #f1f5f9; color: #64748b; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; display: inline-block;">
+                                    ⚪ Inactive
+                                </span>
+                                <span th:if="${c.active and c.isExpired}" 
+                                      style="background: #fee2e2; color: #b91c1c; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; display: inline-block;">
+                                    ⌛ Expired
+                                </span>
+                                <span th:if="${c.active and !c.isExpired and c.isValidNow}" 
+                                      style="background: #dcfce7; color: #15803d; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; display: inline-block;">
+                                    🟢 Active &amp; Valid
+                                </span>
+                                <span th:if="${c.active and !c.isExpired and !c.isValidNow}" 
+                                      style="background: #fef3c7; color: #b45309; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; display: inline-block;">
+                                    ⏳ Scheduled
+                                </span>
+                            </td>
+
+                            <!-- Actions -->
+                            <td style="padding: 1rem 1.1rem; text-align: right;">
+                                <div style="display: inline-flex; gap: 0.4rem; align-items: center;">
+                                    <!-- Toggle Active -->
+                                    <form th:action="@{/admin/coupons/{id}/toggle(id=${c.couponId})}" method="post" style="display: inline;">
+                                        <button type="submit" class="btn-action-icon" th:title="${c.active ? 'Deactivate Coupon' : 'Activate Coupon'}">
+                                            <span th:text="${c.active ? '⏸️' : '▶️'}">⏸️</span>
+                                        </button>
+                                    </form>
+
+                                    <!-- Edit -->
+                                    <a th:href="@{/admin/coupons/edit/{id}(id=${c.couponId})}" class="btn-action-icon" title="Edit Coupon">
+                                        ✏️
+                                    </a>
+
+                                    <!-- Delete -->
+                                    <form th:action="@{/admin/coupons/{id}/delete(id=${c.couponId})}" method="post" 
+                                          onsubmit="return confirm('Are you sure you want to permanently delete this coupon?');" style="display: inline;">
+                                        <button type="submit" class="btn-action-icon danger" title="Delete Coupon">
+                                            🗑️
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div th:replace="~{fragments/pagination :: pagination(${pagedCoupons}, '/admin/coupons')}"></div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Requests Management - Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        :root {
+            --brand-orange: #FF6A00;
+            --brand-orange-hover: #E55A00;
+            --dark-navy: #111827;
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-main-content {
+            flex: 1;
+            padding: 2.5rem;
+            max-width: 1200px;
+        }
+
+        .admin-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+        .admin-page-header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--dark-navy);
+            margin: 0 0 0.35rem 0;
+        }
+        .admin-page-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .refunds-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+        }
+
+        .refunds-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .refunds-table th {
+            background: #f8fafc;
+            padding: 1rem 1.25rem;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .refunds-table td {
+            padding: 1.2rem 1.25rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+        .refunds-table tr:hover {
+            background-color: #fafbfc;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.3rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .status-requested {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status-approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-approve {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.45rem 0.9rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-approve:hover {
+            background: #15803d;
+        }
+
+        .btn-reject {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.45rem 0.9rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-reject:hover {
+            background: #b91c1c;
+        }
+
+        .actions-form-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="admin-layout">
+        <div th:replace="~{admin/sidebar :: sidebar('refunds')}"></div>
+
+        <main class="admin-main-content">
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <!-- Page Header -->
+            <div class="admin-page-header">
+                <div>
+                    <h1>Customer Refund Requests</h1>
+                    <p>Review customer refund claims, investigate reason, and approve wallet credit or reject.</p>
+                </div>
+                <div class="header-badge" style="background: #fff7ed; color: var(--brand-orange); padding: 0.5rem 1rem; border-radius: 10px; font-weight: 800; border: 1px solid #fed7aa;">
+                    <span th:text="${refunds.size()} + ' Total Refund Claims'">0 Total Refund Claims</span>
+                </div>
+            </div>
+
+            <!-- Refund Table Card -->
+            <div class="refunds-card">
+                <div class="table-responsive">
+                    <table class="refunds-table" th:if="${refunds != null and !refunds.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th>Refund ID</th>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Reason & Details</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Moderation Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${refunds}">
+                                <td>
+                                    <strong style="color: var(--dark-navy);" th:text="'#RF-' + ${r.refundId}">#RF-101</strong>
+                                    <br>
+                                    <small style="color: #64748b;" th:text="${#temporals.format(r.requestedAt, 'dd MMM yyyy')}">29 Aug 2026</small>
+                                </td>
+                                <td>
+                                    <a th:href="@{'/orders/' + ${r.orderId}}" target="_blank" style="font-weight: 800; color: var(--brand-orange);" th:text="'#' + ${r.orderId}">#1001</a>
+                                </td>
+                                <td>
+                                    <span style="font-weight: 700; color: #1e293b;" th:text="'Customer #' + ${r.customerId}">Customer #1</span>
+                                </td>
+                                <td>
+                                    <strong style="color: var(--dark-navy); font-size: 1.05rem;" th:text="'₹' + ${#numbers.formatDecimal(r.amount, 1, 'COMMA', 2, 'POINT')}">₹1,499.00</strong>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 700; color: #1e293b;" th:text="${r.reason}">DAMAGED_ITEM</div>
+                                    <small style="color: #64748b;" th:text="${r.comments != null ? r.comments : 'No comments provided'}">Package arrived damaged</small>
+                                </td>
+                                <td>
+                                    <span th:if="${r.status == 'REQUESTED'}" class="status-badge status-requested">Under Review</span>
+                                    <span th:if="${r.status == 'APPROVED'}" class="status-badge status-approved">Approved & Refunded</span>
+                                    <span th:if="${r.status == 'REJECTED'}" class="status-badge status-rejected">Rejected</span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div th:if="${r.status == 'REQUESTED'}" class="actions-form-row" style="justify-content: flex-end;">
+                                        <!-- Approve form -->
+                                        <form th:action="@{'/admin/refunds/' + ${r.refundId} + '/process'}" method="post" style="display:inline;">
+                                            <input type="hidden" name="action" value="APPROVED">
+                                            <input type="hidden" name="adminNotes" value="Approved by Admin">
+                                            <button type="submit" class="btn-approve" onclick="return confirm('Approve refund and credit customer wallet?')">
+                                                ✓ Approve & Credit
+                                            </button>
+                                        </form>
+
+                                        <!-- Reject form -->
+                                        <form th:action="@{'/admin/refunds/' + ${r.refundId} + '/process'}" method="post" style="display:inline;">
+                                            <input type="hidden" name="action" value="REJECTED">
+                                            <input type="hidden" name="adminNotes" value="Rejected by Admin">
+                                            <button type="submit" class="btn-reject" onclick="return confirm('Reject this refund request?')">
+                                                ✕ Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div th:unless="${r.status == 'REQUESTED'}">
+                                        <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 600;">Processed</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Empty State -->
+                    <div style="text-align: center; padding: 4rem 2rem; color: #64748b;" th:if="${refunds == null or refunds.isEmpty()}">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                        <h3 style="font-weight: 800; color: var(--dark-navy); margin: 0.5rem 0;">No Pending Refund Requests</h3>
+                        <p style="margin: 0; font-size: 0.9rem;">Customer refund requests will appear here for review and authorization.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

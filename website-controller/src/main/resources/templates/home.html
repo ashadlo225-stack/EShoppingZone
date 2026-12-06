@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EShoppingZone - Big Savings, Bigger Happiness</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container" style="flex: 1;">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Hero Mega Sale Banner -->
+        <section class="hero-mega-sale">
+            <div class="hero-sale-content">
+                <span class="hero-sale-tag">Mega Sale is Live!</span>
+                <h1 class="hero-sale-title">
+                    <span class="line-orange">Big Savings</span>
+                    <span class="line-dark">Bigger Happiness</span>
+                </h1>
+                <p class="hero-sale-subtitle">Grab the best offers on electronics, fashion, books and more!</p>
+                <div class="hero-sale-actions">
+                    <a th:href="@{/products}" class="btn btn-primary btn-lg">Shop Now</a>
+                    <a th:href="@{/products}" class="btn btn-secondary btn-lg">View Offers</a>
+                </div>
+            </div>
+            <div class="hero-sale-visual">
+                <img th:src="@{/images/mega_sale_banner.jpg}" alt="Mega Sale Up to 60% Off" />
+            </div>
+        </section>
+
+        <!-- Trust Badges & Features Row -->
+        <section class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon-wrap" style="color: #ea580c;">🚚</div>
+                <div class="feature-info">
+                    <h4>Free Delivery</h4>
+                    <p>On orders above ₹499</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap" style="color: #ea580c;">🔄</div>
+                <div class="feature-info">
+                    <h4>Easy Returns</h4>
+                    <p>30 days return policy</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap" style="color: #ea580c;">💳</div>
+                <div class="feature-info">
+                    <h4>Secure Payment</h4>
+                    <p>100% secure payments</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon-wrap" style="color: #ea580c;">🎧</div>
+                <div class="feature-info">
+                    <h4>24/7 Support</h4>
+                    <p>We're here for you</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Shop By Category Section -->
+        <section style="margin-bottom: 3rem;">
+            <div class="category-section-header">
+                <div>
+                    <h2>Shop By Category</h2>
+                    <p>Explore more categories</p>
+                </div>
+                <a th:href="@{/products}" class="btn btn-outline-primary btn-sm" style="font-weight: 700; border-radius: 8px; padding: 0.45rem 1rem;">View All &rarr;</a>
+            </div>
+
+            <div class="category-showcase-grid">
+                <!-- 1. Electronics -->
+                <a th:href="@{/products?category=Electronics}" class="cat-showcase-card">
+                    <div class="cat-icon-box" style="background: #eff6ff;">🎧</div>
+                    <span class="cat-name">Electronics</span>
+                </a>
+
+                <!-- 2. Books -->
+                <a th:href="@{/products?category=Books}" class="cat-showcase-card">
+                    <div class="cat-icon-box" style="background: #fefce8;">📚</div>
+                    <span class="cat-name">Books</span>
+                </a>
+
+                <!-- 3. Apparel -->
+                <a th:href="@{/products?category=Apparel}" class="cat-showcase-card">
+                    <div class="cat-icon-box" style="background: #fff7ed;">👕</div>
+                    <span class="cat-name">Apparel</span>
+                </a>
+
+                <!-- 4. Personal Care -->
+                <a th:href="@{/products?category=Personal+Care}" class="cat-showcase-card">
+                    <div class="cat-icon-box" style="background: #f5f3ff;">🧴</div>
+                    <span class="cat-name">Personal Care</span>
+                </a>
+
+                <!-- 5. Home & Kitchen -->
+                <a th:href="@{/products?category=Home+%26+Kitchen}" class="cat-showcase-card">
+                    <div class="cat-icon-box" style="background: #ecfeff;">🍲</div>
+                    <span class="cat-name">Home & Kitchen</span>
+                </a>
+
+                <!-- 6. Sports -->
+                <a th:href="@{/products?category=Sports}" class="cat-showcase-card">
+                    <div class="cat-icon-box" style="background: #fef3c7;">🏀</div>
+                    <span class="cat-name">Sports</span>
+                </a>
+
+                <!-- 7. Toys -->
+                <a th:href="@{/products?category=Toys}" class="cat-showcase-card">
+                    <div class="cat-icon-box" style="background: #fffbeb;">🧸</div>
+                    <span class="cat-name">Toys</span>
+                </a>
+
+                <!-- 8. Beauty -->
+                <a th:href="@{/products?category=Beauty}" class="cat-showcase-card">
+                    <div class="cat-icon-box" style="background: #fff1f2;">💄</div>
+                    <span class="cat-name">Beauty</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Featured Catalog Products -->
+        <section>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <div>
+                    <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--gray-900);">Featured Products</h2>
+                    <p style="font-size: 0.85rem; color: var(--gray-500); margin: 0;">Handpicked top deals for you</p>
+                </div>
+                <a th:href="@{/products}" class="btn btn-outline-primary btn-sm" style="font-weight: 700; border-radius: 8px;">Explore All &rarr;</a>
+            </div>
+
+            <div class="product-grid">
+                <th:block th:each="product : ${featuredProducts}">
+                    <div th:replace="~{fragments/product-card :: productCard(${product}, 'products')}"></div>
+                </th:block>
+            </div>
+        </section>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        function syncCardQty(productId) {
+            const inp = document.getElementById('card-qty-' + productId);
+            if (!inp) return;
+            let maxStock = parseInt(inp.getAttribute('data-max') || inp.getAttribute('max')) || 99;
+            let n = parseInt(inp.value) || 1;
+            if (n < 1) n = 1;
+            if (n > maxStock) n = maxStock;
+            inp.value = n;
+            const addHidden = document.getElementById('card-add-qty-' + productId);
+            if (addHidden) addHidden.value = n;
+            const buyHidden = document.getElementById('card-buy-qty-' + productId);
+            if (buyHidden) buyHidden.value = n;
+        }
+
+        function setCardQty(productId, val) {
+            const inp = document.getElementById('card-qty-' + productId);
+            let maxStock = inp ? (parseInt(inp.getAttribute('data-max') || inp.getAttribute('max')) || 99) : 99;
+            let n = parseInt(val) || 1;
+            if (n < 1) n = 1;
+            if (n > maxStock) n = maxStock;
+            if (inp) inp.value = n;
+            const addHidden = document.getElementById('card-add-qty-' + productId);
+            if (addHidden) addHidden.value = n;
+            const buyHidden = document.getElementById('card-buy-qty-' + productId);
+            if (buyHidden) buyHidden.value = n;
+        }
+
+        function updateCardQty(productId, delta) {
+            const inp = document.getElementById('card-qty-' + productId);
+            let cur = inp ? (parseInt(inp.value) || 1) : 1;
+            setCardQty(productId, cur + delta);
+        }
+    </script>
+</body>
+</html>

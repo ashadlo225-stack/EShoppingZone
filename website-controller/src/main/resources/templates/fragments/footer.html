@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<footer th:fragment="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <h4 style="font-weight: 800; color: var(--primary); margin-bottom: 0.75rem;">EShoppingZone</h4>
+                <p>Enterprise Microservices Shopping Platform powered by Java 17, Spring Boot, Spring Cloud OpenFeign, RabbitMQ, and MySQL.</p>
+            </div>
+            <!-- Customer Categories (Only for Shoppers) -->
+            <div th:unless="${currentUser != null and (currentUser.merchant or currentUser.deliveryAgent)}">
+                <h4 style="font-weight: 700; color: var(--gray-900); margin-bottom: 0.75rem;">Categories</h4>
+                <p><a th:href="@{/products?category=Electronics}">Electronics</a></p>
+                <p><a th:href="@{/products?category=Books}">Books</a></p>
+                <p><a th:href="@{/products?category=Apparel}">Apparel</a></p>
+                <p><a th:href="@{/products?category=Personal+Care}">Personal Care</a></p>
+                <p><a th:href="@{/products?category=Home+%26+Kitchen}">Home & Kitchen</a></p>
+                <p><a th:href="@{/products?category=Accessories}">Accessories</a></p>
+            </div>
+
+            <!-- Customer Care (Only for Shoppers) -->
+            <div th:unless="${currentUser != null and (currentUser.merchant or currentUser.deliveryAgent)}">
+                <h4 style="font-weight: 700; color: var(--gray-900); margin-bottom: 0.75rem;">Customer Care</h4>
+                <p><a th:href="@{/orders}">Track Orders</a></p>
+                <p><a th:href="@{/wallet}">Digital Wallet</a></p>
+                <p><a th:href="@{/profile}">Shipping Addresses</a></p>
+                <p><a th:href="@{/notifications}">Activity & Alerts</a></p>
+            </div>
+
+            <!-- Merchant Quick Links (For Merchants) -->
+            <div th:if="${currentUser != null and currentUser.merchant}">
+                <h4 style="font-weight: 700; color: var(--gray-900); margin-bottom: 0.75rem;">Merchant Portal</h4>
+                <p><a th:href="@{/merchant/products}">Inventory Hub</a></p>
+                <p><a th:href="@{/merchant/products/new}">Add New Product</a></p>
+                <p><a th:href="@{/profile}">Merchant Profile</a></p>
+            </div>
+
+            <!-- Logistics Quick Links (For Delivery Agents) -->
+            <div th:if="${currentUser != null and currentUser.deliveryAgent}">
+                <h4 style="font-weight: 700; color: var(--gray-900); margin-bottom: 0.75rem;">Logistics Portal</h4>
+                <p><a th:href="@{/orders}">Deliveries Hub</a></p>
+                <p><a th:href="@{/profile}">Agent Profile</a></p>
+            </div>
+            <div>
+                <h4 style="font-weight: 700; color: var(--gray-900); margin-bottom: 0.75rem;">Demo Credentials</h4>
+                <p style="font-size: 0.8rem;"><strong>Customer:</strong> customer1@example.com / password123</p>
+                <p style="font-size: 0.8rem;"><strong>Merchant:</strong> merchant@example.com / merchant123</p>
+                <p style="font-size: 0.8rem;"><strong>Delivery:</strong> delivery@example.com / delivery123</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 EShoppingZone E-Commerce Inc. All rights reserved.</p>
+        </div>
+    </div>
+
+    <!-- Global Order & Account Notification Controller -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navbar Notification Bell & Drawer
+            const bellBtn = document.getElementById('notifBellBtn');
+            const notifDropdown = document.getElementById('notifDropdown');
+            const notifBadge = document.getElementById('notifBadge');
+            const notifList = document.getElementById('notifList');
+            const markAllBtn = document.getElementById('markAllReadBtn');
+            const tabBtns = document.querySelectorAll('.notif-tab-btn');
+
+            let userNotifs = [];
+            let activeNotifFilter = 'all';
+
+            function updateNotifBadge() {
+                const unreadCount = userNotifs.filter(n => n.unread).length;
+                if (notifBadge) {
+                    if (unreadCount > 0) {
+                        notifBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                        notifBadge.style.display = 'inline-flex';
+                    } else {
+                        notifBadge.style.display = 'none';
+                    }
+                }
+                const countHeader = document.getElementById('notifHeaderCount');
+                if (countHeader) {
+                    if (unreadCount > 0) {
+                        countHeader.textContent = `${unreadCount} New`;
+                        countHeader.style.display = 'inline-block';
+                    } else if (userNotifs.length > 0) {
+                        countHeader.textContent = `${userNotifs.length} Total`;
+                        countHeader.style.display = 'inline-block';
+                    } else {
+                        countHeader.style.display = 'none';
+                    }
+                }
+            }
+
+            function renderDrawerNotifications() {
+                if (!notifList) return;
+
+                const filtered = userNotifs.filter(n => activeNotifFilter === 'all' || n.type === activeNotifFilter);
+
+                if (filtered.length === 0) {
+                    notifList.innerHTML = `
+                        <div style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
+                            <div style="font-size: 1.8rem; margin-bottom: 0.25rem;">📦</div>
+                            <div style="font-weight: 700; font-size: 0.88rem; color: #334155;">No Order Notifications</div>
+                            <div style="font-size: 0.78rem; color: #94a3b8;">You are all caught up on your orders and transactions.</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                notifList.innerHTML = filtered.map(item => `
+                    <div class="notif-item ${item.unread ? 'unread' : ''}" onclick="window.location.href='${item.link || '#'}'">
+                        <div class="notif-item-icon">${item.icon || '📦'}</div>
+                        <div class="notif-item-content">
+                            <div class="notif-item-title">
+                                <span>${item.title}</span>
+                                ${item.unread ? '<span class="notif-unread-dot"></span>' : ''}
+                            </div>
+                            <div class="notif-item-desc">${item.message}</div>
+                            <div class="notif-item-time">${item.timeAgo || 'Order Update'}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function fetchNotifications() {
+                fetch('/api/notifications')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data && data.success && data.data) {
+                            userNotifs = data.data;
+                            updateNotifBadge();
+                            renderDrawerNotifications();
+                        }
+                    })
+                    .catch(err => console.debug('Notifications fetch error:', err));
+            }
+
+            // Toggle Dropdown
+            if (bellBtn && notifDropdown) {
+                bellBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const isOpen = notifDropdown.classList.contains('show');
+                    if (isOpen) {
+                        notifDropdown.classList.remove('show');
+                    } else {
+                        notifDropdown.classList.add('show');
+                        renderDrawerNotifications();
+                    }
+                });
+
+                // Dismiss on outside click
+                document.addEventListener('click', function(e) {
+                    if (!notifDropdown.contains(e.target) && !bellBtn.contains(e.target)) {
+                        notifDropdown.classList.remove('show');
+                    }
+                });
+            }
+
+            // Tab filtering
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    activeNotifFilter = this.getAttribute('data-filter');
+                    renderDrawerNotifications();
+                });
+            });
+
+            // Mark All As Read
+            if (markAllBtn) {
+                markAllBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    userNotifs.forEach(n => n.unread = false);
+                    updateNotifBadge();
+                    renderDrawerNotifications();
+                });
+            }
+
+            // Initial fetch
+            fetchNotifications();
+        });
+    </script>
+</footer>
+</body>
+</html>
