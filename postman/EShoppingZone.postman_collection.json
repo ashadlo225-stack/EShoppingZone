@@ -1,0 +1,284 @@
+{
+  "info": {
+    "_postman_id": "8977858c-fa29-4536-8262-8afdb65d5fa2",
+    "name": "EShoppingZone - Microservices API Suite",
+    "description": "Complete Postman collection for the EShoppingZone E-Commerce Microservices platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "profileServiceUrl", "value": "http://localhost:8081" },
+    { "key": "productServiceUrl", "value": "http://localhost:8082" },
+    { "key": "cartServiceUrl", "value": "http://localhost:8083" },
+    { "key": "orderServiceUrl", "value": "http://localhost:8084" },
+    { "key": "walletServiceUrl", "value": "http://localhost:8085" },
+    { "key": "websiteUrl", "value": "http://localhost:8080" },
+    { "key": "jwtToken", "value": "" },
+    { "key": "customerId", "value": "1" },
+    { "key": "productId", "value": "1" },
+    { "key": "orderId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication & Security",
+      "item": [
+        {
+          "name": "Login - Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('jwtToken', jsonData.data.token);",
+                  "    pm.collectionVariables.set('customerId', jsonData.data.profileId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer1@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{profileServiceUrl}}/api/auth/login" }
+          }
+        },
+        {
+          "name": "Login - Merchant",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"merchant@example.com\",\n  \"password\": \"merchant123\"\n}"
+            },
+            "url": { "raw": "{{profileServiceUrl}}/api/auth/login" }
+          }
+        },
+        {
+          "name": "Register New Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sam Wilson\",\n  \"email\": \"sam.wilson@example.com\",\n  \"mobileNumber\": 9876500011,\n  \"gender\": \"Male\",\n  \"dateOfBirth\": \"1992-06-10\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{profileServiceUrl}}/api/auth/register" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Profile & Addresses",
+      "item": [
+        {
+          "name": "Get Profile by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": { "raw": "{{profileServiceUrl}}/api/profiles/{{customerId}}" }
+          }
+        },
+        {
+          "name": "Get Profile by Email",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": { "raw": "{{profileServiceUrl}}/api/profiles/email/customer1@example.com" }
+          }
+        },
+        {
+          "name": "Get Addresses for Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": { "raw": "{{profileServiceUrl}}/api/profiles/{{customerId}}/addresses" }
+          }
+        },
+        {
+          "name": "Add Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"houseNumber\": \"77B\",\n  \"streetName\": \"Silicon Avenue\",\n  \"colonyName\": \"Tech Zone\",\n  \"city\": \"Bangalore\",\n  \"state\": \"Karnataka\",\n  \"pincode\": \"560100\"\n}"
+            },
+            "url": { "raw": "{{profileServiceUrl}}/api/profiles/{{customerId}}/addresses" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Products Catalog",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{productServiceUrl}}/api/products" }
+          }
+        },
+        {
+          "name": "Search Products (Public)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{productServiceUrl}}/api/products?search=phone" }
+          }
+        },
+        {
+          "name": "Get Products by Category",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{productServiceUrl}}/api/products/category/Electronics" }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{productServiceUrl}}/api/products/{{productId}}" }
+          }
+        },
+        {
+          "name": "Create Product (Merchant)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productName\": \"Sony PS5 DualSense Controller\",\n  \"productType\": \"Gaming\",\n  \"category\": \"Electronics\",\n  \"manufacturer\": \"Sony\",\n  \"rating\": 4.9,\n  \"price\": 69.99,\n  \"description\": \"Haptic feedback and adaptive triggers for immersive gaming.\",\n  \"specification\": \"Wireless Bluetooth | USB-C\"\n}"
+            },
+            "url": { "raw": "{{productServiceUrl}}/api/products" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Shopping Cart",
+      "item": [
+        {
+          "name": "Get Cart by Customer ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{cartServiceUrl}}/api/carts/{{customerId}}" }
+          }
+        },
+        {
+          "name": "Add Item to Cart",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantity\": 2\n}"
+            },
+            "url": { "raw": "{{cartServiceUrl}}/api/carts/{{customerId}}/items" }
+          }
+        },
+        {
+          "name": "Get Authoritative Cart Total",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{cartServiceUrl}}/api/carts/{{customerId}}/total" }
+          }
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{cartServiceUrl}}/api/carts/{{customerId}}/clear" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. E-Wallet & Payments",
+      "item": [
+        {
+          "name": "Get Wallet Balance",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{walletServiceUrl}}/api/wallets/{{customerId}}" }
+          }
+        },
+        {
+          "name": "Top-up Wallet (Add Money)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500.00,\n  \"remarks\": \"Direct deposit top-up\"\n}"
+            },
+            "url": { "raw": "{{walletServiceUrl}}/api/wallets/{{customerId}}/add-money" }
+          }
+        },
+        {
+          "name": "Get Transaction Statements",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{walletServiceUrl}}/api/wallets/{{customerId}}/statements" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Orders & Checkout",
+      "item": [
+        {
+          "name": "Place Order (Wallet Payment)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"addressId\": 1,\n  \"paymentMode\": \"WALLET\"\n}"
+            },
+            "url": { "raw": "{{orderServiceUrl}}/api/orders" }
+          }
+        },
+        {
+          "name": "Place Order (Cash On Delivery)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"customShippingAddress\": \"Suite 404, Tech Park, Bangalore\",\n  \"paymentMode\": \"CASH_ON_DELIVERY\"\n}"
+            },
+            "url": { "raw": "{{orderServiceUrl}}/api/orders" }
+          }
+        },
+        {
+          "name": "Get Orders by Customer",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{orderServiceUrl}}/api/orders/customer/{{customerId}}" }
+          }
+        },
+        {
+          "name": "Update Order Status (Delivery Pipeline)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderStatus\": \"OUT_FOR_DELIVERY\",\n  \"remarks\": \"Package out with delivery agent\"\n}"
+            },
+            "url": { "raw": "{{orderServiceUrl}}/api/orders/{{orderId}}/status" }
+          }
+        }
+      ]
+    }
+  ]
+}
