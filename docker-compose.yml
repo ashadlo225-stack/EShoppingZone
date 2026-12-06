@@ -1,0 +1,378 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # MySQL Database Server
+  # ============================================================================
+  mysql:
+    image: mysql:8.0
+    container_name: eshopping-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker-init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - eshopping-net
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # RabbitMQ Message Broker
+  # ============================================================================
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: eshopping-rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - eshopping-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # 1. Profile Service (8081)
+  # ============================================================================
+  profile-service:
+    build:
+      context: ./profile-service
+      dockerfile: Dockerfile
+    container_name: profile-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      PROFILE_DB: eshopping_profile
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 2. Product Service (8082)
+  # ============================================================================
+  product-service:
+    build:
+      context: ./product-service
+      dockerfile: Dockerfile
+    container_name: product-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      PRODUCT_DB: eshopping_product
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 3. Cart Service (8083)
+  # ============================================================================
+  cart-service:
+    build:
+      context: ./cart-service
+      dockerfile: Dockerfile
+    container_name: cart-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      CART_DB: eshopping_cart
+      PRODUCT_SERVICE_URL: http://product-service:8082
+    depends_on:
+      mysql:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 4. Wallet Service (8085)
+  # ============================================================================
+  wallet-service:
+    build:
+      context: ./wallet-service
+      dockerfile: Dockerfile
+    container_name: wallet-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      WALLET_DB: eshopping_wallet
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 5. Order Service (8084)
+  # ============================================================================
+  order-service:
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile
+    container_name: order-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      ORDER_DB: eshopping_order
+      PROFILE_SERVICE_URL: http://profile-service:8081
+      PRODUCT_SERVICE_URL: http://product-service:8082
+      CART_SERVICE_URL: http://cart-service:8083
+      WALLET_SERVICE_URL: http://wallet-service:8085
+      COUPON_SERVICE_URL: http://coupon-service:8088
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 6. Website Controller (8080)
+  # ============================================================================
+  website-controller:
+    build:
+      context: ./website-controller
+      dockerfile: Dockerfile
+    container_name: website-controller
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      PROFILE_SERVICE_URL: http://profile-service:8081
+      PRODUCT_SERVICE_URL: http://product-service:8082
+      CART_SERVICE_URL: http://cart-service:8083
+      ORDER_SERVICE_URL: http://order-service:8084
+      WALLET_SERVICE_URL: http://wallet-service:8085
+      NOTIFICATION_SERVICE_URL: http://notification-service:8086
+      REVIEW_SERVICE_URL: http://review-service:8087
+      COUPON_SERVICE_URL: http://coupon-service:8088
+      SUPPORT_SERVICE_URL: http://support-service:8089
+      WISHLIST_SERVICE_URL: http://wishlist-service:8091
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+    depends_on:
+      - profile-service
+      - product-service
+      - cart-service
+      - order-service
+      - wallet-service
+      - notification-service
+      - review-service
+      - coupon-service
+      - support-service
+      - wishlist-service
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 7. Notification Service (8086) - consumes RabbitMQ events into a user inbox
+  # ============================================================================
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: notification-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      NOTIFICATION_DB: eshopping_notification
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 8. Review Service (8087) - product reviews, ratings and content reports
+  # ============================================================================
+  review-service:
+    build:
+      context: ./review-service
+      dockerfile: Dockerfile
+    container_name: review-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      REVIEW_DB: eshopping_review
+      PRODUCT_SERVICE_URL: http://product-service:8082
+    depends_on:
+      mysql:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 9. Coupon Service (8088) - discount coupons and redemption tracking
+  # ============================================================================
+  coupon-service:
+    build:
+      context: ./coupon-service
+      dockerfile: Dockerfile
+    container_name: coupon-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      COUPON_DB: eshopping_coupon
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 10. Support Service (8089) - persisted customer support tickets
+  # ============================================================================
+  support-service:
+    build:
+      context: ./support-service
+      dockerfile: Dockerfile
+    container_name: support-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      SUPPORT_DB: eshopping_support
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 11. Wishlist Service (8091) - persisted customer wishlists
+  # ============================================================================
+  wishlist-service:
+    build:
+      context: ./wishlist-service
+      dockerfile: Dockerfile
+    container_name: wishlist-service
+    # no published port: reachable only through api-gateway / website on the Docker network
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      WISHLIST_DB: eshopping_wishlist
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # 12. API Gateway (8090) - single entry point for API clients (JWT check + routing)
+  # ============================================================================
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8090:8090"
+    environment:
+      EUREKA_SERVER_URL: http://${EUREKA_USERNAME:-eureka}:${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}@discovery-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    depends_on:
+      - discovery-server
+    networks:
+      - eshopping-net
+
+  # ============================================================================
+  # Eureka Discovery Server (8761)
+  # ============================================================================
+  discovery-server:
+    build:
+      context: ./discovery-server
+      dockerfile: Dockerfile
+    container_name: discovery-server
+    ports:
+      - "127.0.0.1:8761:8761"
+    environment:
+      EUREKA_USERNAME: ${EUREKA_USERNAME:-eureka}
+      EUREKA_PASSWORD: ${EUREKA_PASSWORD:?Set EUREKA_PASSWORD in .env}
+    networks:
+      - eshopping-net
+
+networks:
+  eshopping-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
