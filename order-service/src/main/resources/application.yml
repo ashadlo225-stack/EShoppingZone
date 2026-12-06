@@ -1,0 +1,71 @@
+server:
+  port: 8084
+
+spring:
+  config:
+    import: optional:file:./.env[.properties]
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${ORDER_DB:eshopping_order}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        auto-startup: true
+
+services:
+  profile-service:
+    url: ${PROFILE_SERVICE_URL:http://localhost:8081}
+  product-service:
+    url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  cart-service:
+    url: ${CART_SERVICE_URL:http://localhost:8083}
+  wallet-service:
+    url: ${WALLET_SERVICE_URL:http://localhost:8085}
+  coupon-service:
+    url: ${COUPON_SERVICE_URL:http://localhost:8088}
+
+rabbitmq:
+  exchange:
+    eshopping: eshopping.exchange
+  queue:
+    order-events: eshopping.order.events.queue
+    order-payment-notifications: eshopping.order.payment.notifications.queue
+  routing-key:
+    order-created: eshopping.order.created
+    order-status-changed: eshopping.order.status.changed
+    order-cancelled: eshopping.order.cancelled
+    payment-success: eshopping.payment.success
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${SWAGGER_ENABLED:true}
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://${EUREKA_USERNAME:eureka}:${EUREKA_PASSWORD}@localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+
