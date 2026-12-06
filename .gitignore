@@ -1,0 +1,42 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS / Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbproject/load-from-inc-generate.properties
+/nbproject/genfiles.properties
+
+### Environment Variables & Logs ###
+.env
+*.log
+*.sqlite
+.DS_Store
+Thumbs.db
+
+### Local data, scratch and runtime output ###
+scratch/
+data/
+logs/
+*.mv.db
+*.trace.db
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
